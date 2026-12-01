@@ -1737,6 +1737,7 @@ class CommandDispatcher {
         globalCommandDispatcher.setupAndStartPlay(this.cfg().data);
     }
     registerWorkProject(data) {
+        this.startLoalArpeggiators(data);
         this._mixerDataMathUtility = new MixerDataMathUtility(data);
     }
     registerUI(renderer) {
@@ -1755,10 +1756,10 @@ class CommandDispatcher {
         this.renderer.menu.resetAllAnchors();
     }
     ;
-    findCurrentFilter(id) {
-        for (let ff = 0; ff < this.cfg().data.filters.length; ff++) {
-            if (this.cfg().data.filters[ff].id == id) {
-                return this.cfg().data.filters[ff];
+    findCurrentFilter(id, where) {
+        for (let ff = 0; ff < where.filters.length; ff++) {
+            if (where.filters[ff].id == id) {
+                return where.filters[ff];
             }
         }
         return null;
@@ -1789,27 +1790,30 @@ class CommandDispatcher {
             }
         });
     }
-    renderCurrentOutputs(id, result, outputs) {
-        for (let oo = 0; oo < outputs.length; oo++) {
-            let cid = outputs[oo];
+    renderCurrentOutputs(filterSamplerPerformerId, channelOutputs, trackDtumOutputs, where) {
+        for (let oo = 0; oo < trackDtumOutputs.length; oo++) {
+            let cid = trackDtumOutputs[oo];
             if (cid) {
-                if (cid != id) {
-                    let filter = this.findCurrentFilter(cid);
+                if (cid != filterSamplerPerformerId) {
+                    let filter = this.findCurrentFilter(cid, where);
                     if (filter) {
                         if (filter.state == 1) {
-                            this.renderCurrentOutputs(id, result, filter.outputs);
+                            this.renderCurrentOutputs(filterSamplerPerformerId, channelOutputs, filter.outputs, where);
                         }
                         else {
-                            if (result.indexOf(cid) < 0) {
-                                result.push(cid);
+                            if (channelOutputs.indexOf(cid) < 0) {
+                                channelOutputs.push(cid);
                             }
                         }
+                    }
+                    else {
+                        console.log('not found filter', cid);
                     }
                 }
             }
             else {
-                if (result.indexOf('') < 0) {
-                    result.push('');
+                if (channelOutputs.indexOf('') < 0) {
+                    channelOutputs.push('');
                 }
             }
         }
@@ -1823,13 +1827,13 @@ class CommandDispatcher {
     prefetchLoops(base) {
         let projects = [];
         for (let ii = 0; ii < base.patterns.length; ii++) {
-            let arpeggiator = base.patterns[ii].arpeggiator;
+            let pattern = base.patterns[ii];
             let found = false;
             for (let ii = 0; ii < this.arpeggiatorCache.length; ii++) {
-                if (this.arpeggiatorCache[ii].id == arpeggiator.id) {
+                if (this.arpeggiatorCache[ii].id == pattern.arpeggiator.id) {
                     found = true;
                     let aux = this.arpeggiatorCache[ii].plugin.launch(base.patterns[ii], base.timeline, base.comments);
-                    projects.push(aux);
+                    projects.push({ pattern: pattern, result: aux });
                     break;
                 }
             }
@@ -1839,13 +1843,44 @@ class CommandDispatcher {
         }
         return projects;
     }
-    mergeAllLoops(base, aux) {
-        console.log('mergeAllLoops', aux);
-        for (let ii = 0; ii < aux.length; ii++) {
+    mergeAllLoops(base, auxs) {
+        for (let ii = 0; ii < auxs.length; ii++) {
+            this.mergeSingleLoop(base, auxs[ii]);
         }
+        globalCommandDispatcher.fullProjectCheckUp(base);
     }
-    mergeSIngleLoops(base, aux) {
-        console.log(aux);
+    mergeSingleLoop(base, aux) {
+        console.log('mergeSingleLoop', aux);
+        let idout = aux.pattern.arpeggiator.id + 'out';
+        let singleOutput = {
+            id: idout,
+            kind: 'miniumfader1',
+            data: '90',
+            outputs: [''],
+            automation: [],
+            iconPosition: { x: 0, y: 0 },
+            state: 0,
+            title: aux.pattern.title + '->out'
+        };
+        base.filters.push(singleOutput);
+        for (let ff = 0; ff < aux.result.filters.length; ff++) {
+            let filter = aux.result.filters[ff];
+            filter.outputs = filter.outputs.map((out) => out == '' ? idout : out);
+            filter.title = aux.pattern.title + '/filter' + ff;
+            base.filters.push(filter);
+        }
+        for (let tt = 0; tt < aux.result.tracks.length; tt++) {
+            let track = aux.result.tracks[tt];
+            track.performer.outputs = track.performer.outputs.map((out) => out == '' ? idout : out);
+            track.title = aux.pattern.title + '/track' + tt;
+            base.tracks.push(track);
+        }
+        for (let ss = 0; ss < aux.result.percussions.length; ss++) {
+            let drum = aux.result.percussions[ss];
+            drum.sampler.outputs = drum.sampler.outputs.map((out) => out == '' ? idout : out);
+            drum.title = aux.pattern.title + '/drum' + ss;
+            base.percussions.push(drum);
+        }
     }
     startLoalArpeggiators(prj) {
         for (let ii = 0; ii < prj.patterns.length; ii++) {
@@ -1890,8 +1925,9 @@ class CommandDispatcher {
         head.appendChild(scriptElement);
         return true;
     }
-    renderZvoogProjectForOutput(prj) {
+    renderZvoogProjectForOutput(origin) {
         console.log('renderZvoogProjectForOutput');
+        let prj = JSON.parse(JSON.stringify(origin));
         let forOutput = {
             series: [],
             channels: [],
@@ -1900,6 +1936,7 @@ class CommandDispatcher {
         this.startLoalArpeggiators(prj);
         let auxProjects = this.prefetchLoops(prj);
         this.mergeAllLoops(prj, auxProjects);
+        console.log('renderZvoogProjectForOutput merged', prj);
         let soloOnly = false;
         for (let ss = 0; ss < prj.percussions.length; ss++) {
             if (prj.percussions[ss].sampler.state == 2) {
@@ -1929,7 +1966,7 @@ class CommandDispatcher {
                 || ((!soloOnly) && sampler.sampler.state == 1)) {
             }
             else {
-                this.renderCurrentOutputs(sampler.sampler.id, mchannel.outputs, sampler.sampler.outputs);
+                this.renderCurrentOutputs(sampler.sampler.id, mchannel.outputs, sampler.sampler.outputs, prj);
             }
             forOutput.channels.push(mchannel);
         }
@@ -1949,7 +1986,7 @@ class CommandDispatcher {
                 || ((!soloOnly) && track.performer.state == 1)) {
             }
             else {
-                this.renderCurrentOutputs(track.performer.id, mchannel.outputs, track.performer.outputs);
+                this.renderCurrentOutputs(track.performer.id, mchannel.outputs, track.performer.outputs, prj);
             }
             forOutput.channels.push(mchannel);
         }
@@ -1965,7 +2002,7 @@ class CommandDispatcher {
             if (filter.state == 1) {
             }
             else {
-                this.renderCurrentOutputs(filter.id, outFilter.outputs, filter.outputs);
+                this.renderCurrentOutputs(filter.id, outFilter.outputs, filter.outputs, prj);
             }
             forOutput.filters.push(outFilter);
         }
@@ -2024,6 +2061,7 @@ class CommandDispatcher {
                 }
             }
         }
+        console.log('renderZvoogProjectForOutput forOutput', forOutput);
         return forOutput;
     }
     reStartPlayIfPlay() {

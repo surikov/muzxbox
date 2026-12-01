@@ -16553,6 +16553,7 @@ class FileLoaderAlpha {
                     gp35.init(data, settings);
                     let score = gp35.readScore();
                     me.convertScore2Project(title, score);
+                    me.setupProjectCHordHints(parsedProject);
                 }
                 else {
                     if (path.endsWith('.gpx')) {
@@ -16561,6 +16562,7 @@ class FileLoaderAlpha {
                         gpx.init(data, settings);
                         let score = gpx.readScore();
                         me.convertScore2Project(title, score);
+                        me.setupProjectCHordHints(parsedProject);
                     }
                     else {
                         if (path.endsWith('.gp')) {
@@ -16569,6 +16571,7 @@ class FileLoaderAlpha {
                             gp78.init(data, settings);
                             let score = gp78.readScore();
                             me.convertScore2Project(title, score);
+                            me.setupProjectCHordHints(parsedProject);
                         }
                         else {
                             if (path.endsWith('.mxl') || path.endsWith('.musicxml')) {
@@ -16577,11 +16580,13 @@ class FileLoaderAlpha {
                                 mxl.init(data, settings);
                                 let score = mxl.readScore();
                                 me.convertScore2Project(title, score);
+                                me.setupProjectCHordHints(parsedProject);
                             }
                             else {
                                 if (path.endsWith('.mid')) {
                                     let mireader = new MIDIReader(file.name, file.size, arrayBuffer);
                                     parsedProject = mireader.project;
+                                    me.setupProjectCHordHints(parsedProject);
                                     console.log('parser', mireader.parser);
                                     console.log('info', mireader.info);
                                     console.log('project', mireader.project);
@@ -16600,7 +16605,6 @@ class FileLoaderAlpha {
                         }
                     }
                 }
-                me.setupProjectCHordHints(parsedProject);
             }
         };
         fileReader.readAsArrayBuffer(file);

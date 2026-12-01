@@ -53,6 +53,7 @@ class FileLoaderAlpha {
 					gp35.init(data, settings);
 					let score = gp35.readScore();
 					me.convertScore2Project(title, score);
+					me.setupProjectCHordHints(parsedProject);
 				} else {
 					if (path.endsWith('.gpx')) {
 						let gpx: GpxImporter = new GpxImporter();
@@ -60,6 +61,7 @@ class FileLoaderAlpha {
 						gpx.init(data, settings);
 						let score = gpx.readScore();
 						me.convertScore2Project(title, score);
+						me.setupProjectCHordHints(parsedProject);
 					} else {
 						if (path.endsWith('.gp')) {
 							let gp78: Gp7To8Importer = new Gp7To8Importer();
@@ -67,6 +69,7 @@ class FileLoaderAlpha {
 							gp78.init(data, settings);
 							let score = gp78.readScore();
 							me.convertScore2Project(title, score);
+							me.setupProjectCHordHints(parsedProject);
 						} else {
 							if (path.endsWith('.mxl') || path.endsWith('.musicxml')) {
 								let mxl: MusicXmlImporter = new MusicXmlImporter();
@@ -74,11 +77,13 @@ class FileLoaderAlpha {
 								mxl.init(data, settings);
 								let score = mxl.readScore();
 								me.convertScore2Project(title, score);
+								me.setupProjectCHordHints(parsedProject);
 							} else {
 								if (path.endsWith('.mid')) {
 
 									let mireader: MIDIReader = new MIDIReader(file.name, file.size, arrayBuffer);
 									parsedProject = mireader.project;
+									me.setupProjectCHordHints(parsedProject);
 									console.log('parser', mireader.parser);
 									console.log('info', mireader.info);
 									console.log('project', mireader.project);
@@ -98,7 +103,7 @@ class FileLoaderAlpha {
 						}
 					}
 				}
-				me.setupProjectCHordHints(parsedProject);
+				
 
 				//let proj = new Projectr();
 				//me.parsedProject = proj.parseRawMIDIdata(arrayBuffer, title, comment);

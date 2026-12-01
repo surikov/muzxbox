@@ -1,11 +1,11 @@
 "use strict";
-console.log('Fader v1.0');
+console.log('Minium Loop Arpeggiator Plugin v1.0');
 class MiniumLoopPlugin {
     constructor() {
         this.chordUtil = new ChordUtil();
     }
     launch(stemtrack, timeline, comments) {
-        let tt = {
+        let result = {
             versionCode: '1',
             title: '',
             timeline: [],
@@ -26,20 +26,39 @@ class MiniumLoopPlugin {
             menuClipboard: false,
             menuSettings: false
         };
-        this.fillProject(stemtrack, timeline, comments, tt);
-        return tt;
+        this.fillProject(stemtrack, timeline, comments, result);
+        return result;
     }
-    fillProject(stemtrack, timeline, comments, to) {
+    fillProject(stemtrack, timeline, comments, toProject) {
         console.log('fillProject');
-        let chords = [];
-        let lines = [];
+        let wafIdx = 171;
+        let newTrack = {
+            title: '',
+            measures: [],
+            performer: {
+                id: stemtrack.arpeggiator.id + 'track',
+                data: '55/' + wafIdx + '/0',
+                kind: 'miniumpitchchord1',
+                outputs: [''],
+                iconPosition: { x: 0, y: 0 },
+                state: 0,
+                hint1_128: wafIdx
+            }
+        };
+        toProject.tracks.push(newTrack);
+        let allchords = [];
+        let tracklines = [];
+        let alllines = [];
         let point = MMUtil();
         for (let ii = 0; ii < timeline.length; ii++) {
+            newTrack.measures.push({
+                chords: []
+            });
             let textbar = comments[ii];
             for (let kk = 0; kk < textbar.points.length; kk++) {
                 let comment = textbar.points[kk];
                 if (comment.row == 0) {
-                    chords.push({
+                    allchords.push({
                         chordText: comment.text,
                         start: point.plus(comment.skip).metre()
                     });
@@ -48,19 +67,73 @@ class MiniumLoopPlugin {
             let stembar = stemtrack.measures[ii];
             for (let kk = 0; kk < stembar.points.length; kk++) {
                 let line = stembar.points[kk];
-                lines.push({
+                tracklines.push({
                     start: point.plus(line.skip).metre(),
-                    duration: line.duration
+                    duration: line.duration,
+                    pitches: []
                 });
             }
             point = point.plus(timeline[ii].metre);
         }
-        chords.sort((a, b) => MMUtil().set(a.start).more(b.start) ? 1 : -1);
-        lines.sort((a, b) => MMUtil().set(a.start).more(b.start) ? 1 : -1);
-        console.log(chords, lines);
-        for (let ii = 0; ii < chords.length; ii++) {
-            console.log(chords[ii].chordText, this.chordUtil.pianoKeysByName(chords[ii].chordText));
+        allchords.sort((a, b) => MMUtil().set(a.start).more(b.start) ? 1 : -1);
+        tracklines.sort((a, b) => MMUtil().set(a.start).more(b.start) ? 1 : -1);
+        let preLineOrNull = null;
+        for (let ii = 0; ii < tracklines.length; ii++) {
+            if (preLineOrNull) {
+                let preLine = preLineOrNull;
+                if (MMUtil().set(preLine.start).plus(preLine.duration).more(tracklines[ii].start)) {
+                    preLine.duration = MMUtil().set(tracklines[ii].start).minus(preLine.start).metre();
+                }
+            }
+            preLineOrNull = tracklines[ii];
         }
+        for (let ii = 0; ii < tracklines.length; ii++) {
+            alllines.push(tracklines[ii]);
+            for (let cu = 0; cu < allchords.length; cu++) {
+                let chord = allchords[cu];
+                let chordStart = MMUtil().set(chord.start);
+                let line = alllines[alllines.length - 1];
+                if (chordStart.more(line.start) && chordStart.minus(line.start).less(line.duration)) {
+                    let remains = MMUtil().set(line.start).plus(line.duration).minus(chordStart).metre();
+                    line.duration = chordStart.minus(line.start).metre();
+                    alllines.push({
+                        start: chordStart.metre(),
+                        duration: remains,
+                        pitches: []
+                    });
+                }
+            }
+        }
+        for (let ii = 0; ii < alllines.length; ii++) {
+            let singleLine = alllines[ii];
+            for (let cu = 0; cu < allchords.length; cu++) {
+                let lastChord = allchords[cu];
+                if (MMUtil().set(lastChord.start).more(singleLine.start)) {
+                    break;
+                }
+                else {
+                    let pitches = this.chordUtil.pianoKeysByName(lastChord.chordText);
+                    singleLine.pitches = pitches.map((note => 60 + note));
+                }
+            }
+        }
+        point.set({ count: 0, part: 1 });
+        for (let bb = 0; bb < timeline.length; bb++) {
+            let barMetre = timeline[bb].metre;
+            for (let cc = 0; cc < alllines.length; cc++) {
+                let line = alllines[cc];
+                if ((!point.more(line.start)) && point.plus(barMetre).more(line.start)) {
+                    let trackChord = {
+                        skip: MMUtil().set(line.start).minus(point).metre(),
+                        pitches: line.pitches,
+                        slides: [{ duration: line.duration, delta: 0 }]
+                    };
+                    newTrack.measures[bb].chords.push(trackChord);
+                }
+            }
+            point = point.plus(barMetre);
+        }
+        console.log(allchords, alllines, newTrack);
     }
 }
 function newMiniumLoopPlugin() {

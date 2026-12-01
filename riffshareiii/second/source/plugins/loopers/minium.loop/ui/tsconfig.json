@@ -22,8 +22,9 @@
         "types": []
     },
     "files": [
-        "../../../../mzxbx/mzxbxapi/musicenginetypes.ts",
+        "../../../../mzxbx/mzxbxapi/musicenginetypes.ts"
        // "../../../../mzxbx/mzxbxapi/musicenginedeclarations.ts",
-        "miloopgui.ts"
+       ,"../../../../pluginAPI/MZXBX_Plugin_UI.ts"
+       , "miloopgui.ts"
     ]
 }
