@@ -1,6 +1,7 @@
 console.log('Minium Loop Arpeggiator Plugin v1.0');
 class MiniumLoopPlugin implements MZXBX_ActivePatternPlugin {
 	chordUtil: ChordUtil = new ChordUtil();
+	volume = 100;
 	launch(stemtrack: Zvoog_PatternTrack, timeline: Zvoog_SongMeasure[], comments: Zvoog_CommentMeasure[]): Zvoog_Project {
 		let result: Zvoog_Project = {
 			versionCode: '1'
@@ -23,6 +24,9 @@ class MiniumLoopPlugin implements MZXBX_ActivePatternPlugin {
 			, menuClipboard: false
 			, menuSettings: false
 		};
+		if (stemtrack.arpeggiator.data.length > 0) {
+			this.volume = parseInt(stemtrack.arpeggiator.data);
+		}
 		this.fillProject(stemtrack, timeline, comments, result);
 		return result;
 	}
@@ -34,7 +38,7 @@ class MiniumLoopPlugin implements MZXBX_ActivePatternPlugin {
 			, measures: []
 			, performer: {
 				id: stemtrack.arpeggiator.id + 'track'
-				, data: '55/' + wafIdx + '/0'
+				, data: ''+this.volume+'/' + wafIdx + '/0'
 				, kind: 'miniumpitchchord1'
 				, outputs: ['']
 				, iconPosition: { x: 0, y: 0 }

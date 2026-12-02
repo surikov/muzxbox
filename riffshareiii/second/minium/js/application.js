@@ -1511,20 +1511,23 @@ class CommandDispatcher {
         this.patternPluginDialog = new PatternPluginDialog();
     }
     soloOnly() {
+        return this.projectSoloOnly(globalCommandDispatcher.cfg().data);
+    }
+    projectSoloOnly(prj) {
         let soloOnly = false;
-        for (let ss = 0; ss < globalCommandDispatcher.cfg().data.percussions.length; ss++)
-            if (globalCommandDispatcher.cfg().data.percussions[ss].sampler.state == 2) {
+        for (let ss = 0; ss < prj.percussions.length; ss++)
+            if (prj.percussions[ss].sampler.state == 2) {
                 soloOnly = true;
                 break;
             }
-        for (let tt = 0; tt < globalCommandDispatcher.cfg().data.tracks.length; tt++) {
-            if (globalCommandDispatcher.cfg().data.tracks[tt].performer.state == 2) {
+        for (let tt = 0; tt < prj.tracks.length; tt++) {
+            if (prj.tracks[tt].performer.state == 2) {
                 soloOnly = true;
                 break;
             }
         }
-        for (let pp = 0; pp < globalCommandDispatcher.cfg().data.patterns.length; pp++) {
-            if (globalCommandDispatcher.cfg().data.patterns[pp].arpeggiator.state == 2) {
+        for (let pp = 0; pp < prj.patterns.length; pp++) {
+            if (prj.patterns[pp].arpeggiator.state == 2) {
                 soloOnly = true;
                 break;
             }
@@ -1682,22 +1685,8 @@ class CommandDispatcher {
             let txt = JSON.stringify(this.cfg().data);
             this.clipboardData = JSON.parse(txt);
             if (this.clipboardData) {
-                let soloExists = false;
-                for (let ii = 0; ii < this.clipboardData.tracks.length; ii++) {
-                    if (this.clipboardData.tracks[ii].performer.state == 2) {
-                        soloExists = true;
-                        break;
-                    }
-                }
-                if (!soloExists) {
-                    for (let ii = 0; ii < this.clipboardData.percussions.length; ii++) {
-                        if (this.clipboardData.percussions[ii].sampler.state == 2) {
-                            soloExists = true;
-                            break;
-                        }
-                    }
-                }
-                if (soloExists) {
+                let _soloOnly = globalCommandDispatcher.soloOnly();
+                if (_soloOnly) {
                     this.clipboardData.tracks = this.clipboardData.tracks.filter((it) => it.performer.state == 2);
                     this.clipboardData.percussions = this.clipboardData.percussions.filter((it) => it.sampler.state == 2);
                 }
@@ -1825,20 +1814,42 @@ class CommandDispatcher {
         }
     }
     prefetchLoops(base) {
+        let _soloOnly = globalCommandDispatcher.projectSoloOnly(base);
         let projects = [];
         for (let ii = 0; ii < base.patterns.length; ii++) {
             let pattern = base.patterns[ii];
             let found = false;
-            for (let ii = 0; ii < this.arpeggiatorCache.length; ii++) {
-                if (this.arpeggiatorCache[ii].id == pattern.arpeggiator.id) {
-                    found = true;
-                    let aux = this.arpeggiatorCache[ii].plugin.launch(base.patterns[ii], base.timeline, base.comments);
-                    projects.push({ pattern: pattern, result: aux });
-                    break;
-                }
+            if ((_soloOnly && pattern.arpeggiator.state != 2)
+                || ((!_soloOnly) && pattern.arpeggiator.state == 1)) {
+                console.log('skip arp', pattern.title);
             }
-            if (!found) {
-                console.log('Not found arpeggiator for', base.patterns[ii].title);
+            else {
+                for (let ii = 0; ii < this.arpeggiatorCache.length; ii++) {
+                    if (this.arpeggiatorCache[ii].id == pattern.arpeggiator.id) {
+                        found = true;
+                        let aux = this.arpeggiatorCache[ii].plugin.launch(base.patterns[ii], base.timeline, base.comments);
+                        if (_soloOnly) {
+                            let _auxSoloOnly = globalCommandDispatcher.projectSoloOnly(aux);
+                            if (!_auxSoloOnly) {
+                                aux.tracks.map((track) => {
+                                    if (track.performer.state == 0) {
+                                        track.performer.state = 2;
+                                    }
+                                });
+                                aux.percussions.map((drum) => {
+                                    if (drum.sampler.state == 0) {
+                                        drum.sampler.state = 2;
+                                    }
+                                });
+                            }
+                        }
+                        projects.push({ pattern: pattern, result: aux });
+                        break;
+                    }
+                }
+                if (!found) {
+                    console.log('Not found arpeggiator for', base.patterns[ii].title);
+                }
             }
         }
         return projects;
@@ -1937,19 +1948,7 @@ class CommandDispatcher {
         let auxProjects = this.prefetchLoops(prj);
         this.mergeAllLoops(prj, auxProjects);
         console.log('renderZvoogProjectForOutput merged', prj);
-        let soloOnly = false;
-        for (let ss = 0; ss < prj.percussions.length; ss++) {
-            if (prj.percussions[ss].sampler.state == 2) {
-                soloOnly = true;
-                break;
-            }
-        }
-        for (let tt = 0; tt < prj.tracks.length; tt++) {
-            if (prj.tracks[tt].performer.state == 2) {
-                soloOnly = true;
-                break;
-            }
-        }
+        let _soloOnly = globalCommandDispatcher.soloOnly();
         for (let ss = 0; ss < prj.percussions.length; ss++) {
             let sampler = prj.percussions[ss];
             let mchannel = {
@@ -1962,8 +1961,8 @@ class CommandDispatcher {
                 },
                 hint: 0
             };
-            if ((soloOnly && sampler.sampler.state != 2)
-                || ((!soloOnly) && sampler.sampler.state == 1)) {
+            if ((_soloOnly && sampler.sampler.state != 2)
+                || ((!_soloOnly) && sampler.sampler.state == 1)) {
             }
             else {
                 this.renderCurrentOutputs(sampler.sampler.id, mchannel.outputs, sampler.sampler.outputs, prj);
@@ -1982,8 +1981,8 @@ class CommandDispatcher {
                 },
                 hint: 0
             };
-            if ((soloOnly && track.performer.state != 2)
-                || ((!soloOnly) && track.performer.state == 1)) {
+            if ((_soloOnly && track.performer.state != 2)
+                || ((!_soloOnly) && track.performer.state == 1)) {
             }
             else {
                 this.renderCurrentOutputs(track.performer.id, mchannel.outputs, track.performer.outputs, prj);
@@ -4348,21 +4347,7 @@ function findNearestFilterByKind(idx, kind) {
 function fillClipboardList() {
     menuPointClipboard.children = [copyToClipboard];
     if (globalCommandDispatcher.clipboardData) {
-        let noSolo = true;
-        for (let ii = 0; ii < globalCommandDispatcher.clipboardData.tracks.length; ii++) {
-            let track = globalCommandDispatcher.clipboardData.tracks[ii];
-            if (track.performer.state == 2) {
-                noSolo = false;
-                break;
-            }
-        }
-        for (let ii = 0; ii < globalCommandDispatcher.clipboardData.percussions.length; ii++) {
-            let percussion = globalCommandDispatcher.clipboardData.percussions[ii];
-            if (percussion.sampler.state == 2) {
-                noSolo = false;
-                break;
-            }
-        }
+        let noSolo = !globalCommandDispatcher.soloOnly();
         let mm = MMUtil();
         let pasteWidth = 0;
         for (let ii = 0; ii < globalCommandDispatcher.clipboardData.timeline.length; ii++) {
@@ -5236,8 +5221,8 @@ class SamplerBar {
         let tempo = globalCommandDispatcher.cfg().data.timeline[barIdx].tempo;
         let cucss = 'samplerDrumDotBg';
         let licss = 'samplerDrumDotLine';
-        let soloOnly = globalCommandDispatcher.soloOnly();
-        if ((soloOnly && drum.sampler.state != 2) || ((!soloOnly) && drum.sampler.state == 1)) {
+        let _soloOnly = globalCommandDispatcher.soloOnly();
+        if ((_soloOnly && drum.sampler.state != 2) || ((!_soloOnly) && drum.sampler.state == 1)) {
             cucss = 'samplerDrumMuteBg';
             licss = 'samplerDrumMuteLine';
         }
@@ -5347,24 +5332,13 @@ class OctaveContent {
         }
     }
     addOtherNotes(barIdx, octaveIdx, left, top, width, height, barOctaveAnchor, transpose, zoomLevel) {
-        let soloOnly = false;
-        for (let ss = 0; ss < globalCommandDispatcher.cfg().data.percussions.length; ss++)
-            if (globalCommandDispatcher.cfg().data.percussions[ss].sampler.state == 2) {
-                soloOnly = true;
-                break;
-            }
-        for (let tt = 0; tt < globalCommandDispatcher.cfg().data.tracks.length; tt++) {
-            if (globalCommandDispatcher.cfg().data.tracks[tt].performer.state == 2) {
-                soloOnly = true;
-                break;
-            }
-        }
+        let _soloOnly = globalCommandDispatcher.soloOnly();
         let farorder = globalCommandDispatcher.calculateRealTrackFarOrder();
         for (let kk = 1; kk < farorder.length; kk++) {
             let ii = farorder[kk];
             let track = globalCommandDispatcher.cfg().data.tracks[ii];
             let css = globalCommandDispatcher.calculateCSSforSubLine();
-            if ((soloOnly && track.performer.state != 2) || ((!soloOnly) && track.performer.state == 1)) {
+            if ((_soloOnly && track.performer.state != 2) || ((!_soloOnly) && track.performer.state == 1)) {
                 css = globalCommandDispatcher.calculateCSSforMutedSub();
             }
             this.addTrackNotes(track, barIdx, octaveIdx, left, top, width, height, barOctaveAnchor, transpose, css, false, zoomLevel);

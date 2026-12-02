@@ -7,8 +7,9 @@ class SamplerBar {
 		let tempo = globalCommandDispatcher.cfg().data.timeline[barIdx].tempo;
 		let cucss = 'samplerDrumDotBg';
 		let licss = 'samplerDrumDotLine';
-		let soloOnly = globalCommandDispatcher.soloOnly();
-		if ((soloOnly && drum.sampler.state != 2) || ((!soloOnly) && drum.sampler.state == 1)) {
+		let _soloOnly = globalCommandDispatcher.soloOnly();
+		//let soloOnly = globalCommandDispatcher.soloOnly();
+		if ((_soloOnly && drum.sampler.state != 2) || ((!_soloOnly) && drum.sampler.state == 1)) {
 			cucss = 'samplerDrumMuteBg';
 			licss = 'samplerDrumMuteLine';
 		}

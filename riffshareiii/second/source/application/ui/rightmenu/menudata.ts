@@ -299,7 +299,8 @@ function fillClipboardList() {
 	//console.log('fillClipboardList', globalCommandDispatcher.clipboard);
 	menuPointClipboard.children = [copyToClipboard];
 	if (globalCommandDispatcher.clipboardData) {
-		let noSolo = true;
+		let noSolo = !globalCommandDispatcher.soloOnly();
+		/*let noSolo = true;
 		for (let ii = 0; ii < globalCommandDispatcher.clipboardData.tracks.length; ii++) {
 			let track = globalCommandDispatcher.clipboardData.tracks[ii];
 			if (track.performer.state == 2) {
@@ -314,7 +315,7 @@ function fillClipboardList() {
 				break;
 			}
 		}
-
+*/
 		let mm: Zvoog_MetreMathType = MMUtil();
 		let pasteWidth = 0;
 		for (let ii = 0; ii < globalCommandDispatcher.clipboardData.timeline.length; ii++) {

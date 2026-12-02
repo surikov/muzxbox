@@ -52,7 +52,8 @@ class OctaveContent {
 		, transpose: number
 		, zoomLevel: number
 	) {
-		let soloOnly = false;
+		let _soloOnly = globalCommandDispatcher.soloOnly();
+		/*let soloOnly = false;
 		for (let ss = 0; ss < globalCommandDispatcher.cfg().data.percussions.length; ss++)
 			if (globalCommandDispatcher.cfg().data.percussions[ss].sampler.state == 2) {
 				soloOnly = true;
@@ -64,7 +65,7 @@ class OctaveContent {
 				soloOnly = true;
 				break;
 			}
-		}
+		}*/
 		let farorder = globalCommandDispatcher.calculateRealTrackFarOrder();
 		//for (let ii = 1; ii < globalCommandDispatcher.cfg().data.tracks.length; ii++) {
 		//console.log(farorder);
@@ -81,7 +82,7 @@ class OctaveContent {
 				css = 'mixMuteSub';
 			}*/
 			let css = globalCommandDispatcher.calculateCSSforSubLine();
-			if ((soloOnly && track.performer.state != 2) || ((!soloOnly) && track.performer.state == 1)) {
+			if ((_soloOnly && track.performer.state != 2) || ((!_soloOnly) && track.performer.state == 1)) {
 				css = globalCommandDispatcher.calculateCSSforMutedSub();
 			}
 
