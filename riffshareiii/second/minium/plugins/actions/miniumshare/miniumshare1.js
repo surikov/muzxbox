@@ -76,7 +76,7 @@ class ShareExportPlugin {
             console.log('navigatorTryShare', xxx);
         }
         let sharedurltxt = document.getElementById("sharedurltxt");
-        sharedurltxt.innerHTML = link;
+        sharedurltxt.textContent = link;
         sharedurltxt.href = link;
         this.copyToClipboard(link);
     }

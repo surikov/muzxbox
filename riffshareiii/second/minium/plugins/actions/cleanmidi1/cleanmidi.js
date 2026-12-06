@@ -952,6 +952,7 @@ class EventsConverter {
                 startMeasure: -1,
                 endMeasure: -1
             },
+            patterns: [],
             farorder: [],
             versionCode: '1',
             list: false,
@@ -111346,6 +111347,7 @@ class UIShowLib {
             comments: [],
             filters: [],
             farorder: [],
+            patterns: [],
             selectedPart: { startMeasure: -1, endMeasure: -1 },
             position: { x: 0, y: 0, z: 30 },
             list: false,
