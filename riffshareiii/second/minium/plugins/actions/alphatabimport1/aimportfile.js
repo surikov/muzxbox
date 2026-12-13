@@ -16696,6 +16696,35 @@ class FileLoaderAlpha {
         this.arrangeFilters(project);
         parsedProject = project;
     }
+    calculateOctaveWeight(pitch) {
+        let octave = Math.floor(pitch / 12);
+        let rr = (11 - octave) * 1;
+        return 1 + rr;
+    }
+    setupProjectModeHint(project) {
+        let steps12 = [];
+        for (let ii = 0; ii < 12; ii++) {
+            steps12[ii] = 0;
+        }
+        for (let ii = 0; ii < project.timeline.length; ii++) {
+            for (let tt = 0; tt < project.tracks.length; tt++) {
+                let trackMeasure = project.tracks[tt].measures[ii];
+                for (let cc = 0; cc < trackMeasure.chords.length; cc++) {
+                    let trackMeasureChord = trackMeasure.chords[cc];
+                    for (let pp = 0; pp < trackMeasureChord.pitches.length; pp++) {
+                        let halftone = trackMeasureChord.pitches[pp];
+                        let octaveWeight = this.calculateOctaveWeight(halftone);
+                        steps12[halftone % 12] = steps12[halftone % 12] + octaveWeight;
+                    }
+                }
+            }
+        }
+        console.log('setupProjectModeHint');
+        let halfStepNames = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+        for (let ii = 0; ii < 12; ii++) {
+            console.log(ii, halfStepNames[ii], 'I', steps12[ii], 'VII', steps12[ii] + steps12[(ii + 7) % 12], 'I+VII', steps12[ii] + steps12[(ii + 7) % 12]);
+        }
+    }
     setupProjectCHordHints(project) {
         if (project) {
             this.adjustContentByMeter(project);
@@ -16729,6 +16758,7 @@ class FileLoaderAlpha {
                     point = point.plus(step);
                 }
             }
+            this.setupProjectModeHint(project);
         }
     }
     adjustContentByMeter(currentProject) {

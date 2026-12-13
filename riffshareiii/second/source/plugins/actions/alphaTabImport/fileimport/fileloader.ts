@@ -103,7 +103,7 @@ class FileLoaderAlpha {
 						}
 					}
 				}
-				
+
 
 				//let proj = new Projectr();
 				//me.parsedProject = proj.parseRawMIDIdata(arrayBuffer, title, comment);
@@ -213,9 +213,47 @@ class FileLoaderAlpha {
 
 
 	}
+	calculateOctaveWeight(pitch: number) {
+		let octave = Math.floor(pitch / 12);
+		let rr = (11 - octave) * 1;
+		return 1 + rr;
+	}
+	setupProjectModeHint(project: Zvoog_Project) {
 
+		//let counts: number[] = [];
+		let steps12: number[] = [];
+		//for (let ii = 0; ii < 128; ii++) {
+		//	counts[ii] = 0;
+		//}
+		for (let ii = 0; ii < 12; ii++) {
+			steps12[ii] = 0;
+		}
+		for (let ii = 0; ii < project.timeline.length; ii++) {
+
+			for (let tt = 0; tt < project.tracks.length; tt++) {
+				let trackMeasure = project.tracks[tt].measures[ii];
+				for (let cc = 0; cc < trackMeasure.chords.length; cc++) {
+					let trackMeasureChord = trackMeasure.chords[cc];
+
+					for (let pp = 0; pp < trackMeasureChord.pitches.length; pp++) {
+						let halftone = trackMeasureChord.pitches[pp];
+						let octaveWeight = this.calculateOctaveWeight(halftone);
+						//counts[halftone] = counts[halftone] + octaveWeight;
+						steps12[halftone % 12] = steps12[halftone % 12] + octaveWeight;
+					}
+				}
+			}
+		}
+		console.log('setupProjectModeHint');
+		let halfStepNames: string[] = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+		for (let ii = 0; ii < 12; ii++) {
+			console.log(ii, halfStepNames[ii]
+				, 'I', steps12[ii]
+				, 'VII', steps12[ii] + steps12[(ii + 7) % 12]
+				, 'I+VII', steps12[ii] + steps12[(ii + 7) % 12]);
+		}
+	}
 	setupProjectCHordHints(project: Zvoog_Project | null) {
-		//console.log('dumpProjectInfo--------------------------------------', project);
 		if (project) {
 			this.adjustContentByMeter(project);
 			for (let ii = 0; ii < project.timeline.length; ii++) {
@@ -224,46 +262,19 @@ class FileLoaderAlpha {
 			let lastLabel = '';
 			let step = { count: 1, part: 2 };
 			let lastTonic = -1;
-			//let lastMinor = false;
-
 			let last7 = false;
 			let triadPrefs: number[] = [];
 			for (let hh = 0; hh < 12; hh++) {
 				triadPrefs[hh] = 0;
 			}
 			for (let ii = 0; ii < project.timeline.length; ii++) {
-				//if (ii >= 28 && ii <= 28) {
 				let measure = project.timeline[ii];
 				let point = MMUtil().set({ count: 0, part: 1 });
 				while (point.less(measure.metre)) {
-
-
-					/*
-											let counts = this.countNotesAll(ii, point, point.plus(step), project);
-											console.log(ii, point.metre(), counts);
-											for (let nn = 0; nn < 12; nn++) {
-												console.log(this.fillChordInfo(nn, counts));
-											}*/
-
-					//let label = this.notes2Chord(counts);
-					//console.log(lastMinor);
-					let chord = new ChordFinder(lastTonic, triadPrefs, last7, ii, point, point.plus(step), project);
+					let chord: ChordFinder = new ChordFinder(lastTonic, triadPrefs, last7, ii, point, point.plus(step), project);
 					lastTonic = chord.tonic;
-					//lastMinor = chord.minor;
 					last7 = chord.seventh;
 					let label = chord.chordLabel();
-					/*
-					console.log(lastMinor,label);
-					if (lastTonic == chord.tonic) {
-						lastMinor = chord.minor;
-						last7 = chord.seventh;
-					} else {
-						lastMinor = false;
-						lastTonic = chord.tonic;
-						last7=false;
-					}
-					*/
-					//console.log(ii, label, allnotes);
 					if (label != lastLabel) {
 						project.comments[ii].points.push({
 							skip: point.metre()
@@ -274,150 +285,11 @@ class FileLoaderAlpha {
 					}
 					point = point.plus(step);
 				}
-
-				/*
-								let allnotes = this.countNotesAll(ii, { count: 0, part: 1 }, { count: 1, part: 2 }, project);
-								let label = '';
-								label = label + this.notes2Chord(allnotes);
-								allnotes = this.countNotesAll(ii, { count: 1, part: 2 }, { count: 1, part: 1 }, project);
-								label = label + '-' + this.notes2Chord(allnotes);
-								project.comments[ii].points.push({
-									skip: { count: 0, part: 1 }
-									, text: label
-									, row: 0
-								});*/
-				//}
 			}
+			this.setupProjectModeHint(project);
 		}
-		//console.log('-------------------');
-	}
-	/*
-	notes2Chord(counts: number[]): string {
-		let tonic = this.findTonic(counts);
-		if (tonic < 0) {
-			return '?';
-		}
-		let label = this.halfStepNames[tonic] + this.findTriadLabel(tonic, counts) + this.find7Label(tonic, counts);
-		return label;
-	}
-	halfStepNames = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
-	notesText(notes: number[]) {
-
-		let txt = ''
-		for (let ii = 0; ii < notes.length; ii++) {
-			if (notes[ii]) {
-				txt = txt + ' ' + Math.floor(ii / 12) + this.halfStepNames[ii % 12];
-			}
-		}
-		return txt;
-	}
-	allNotes2base(allNotes: number[]): number[] {
-		let base12: number[] = [];
-		for (let ii = 0; ii < 12; ii++) {
-			base12[ii] = 0;
-		}
-		for (let ii = 0; ii < allNotes.length; ii++) {
-			if (allNotes[ii]) {
-				let half = ii % 12;
-				base12[half] = base12[half] + allNotes[ii];
-			}
-		}
-		return base12;
-	}
-	findTriadLabel(tonic: number, allNotes: number[]): string {
-		let base12 = this.allNotes2base(allNotes);
-		if (base12[(tonic + 3) % 12] > base12[(tonic + 4) % 12]) {
-			return 'm';//+'['+base12[(tonic + 3) % 12]+':'+base12[(tonic + 4) % 12]+']';
-		} else {
-			return '';//+'['+base12[(tonic + 3) % 12]+':'+base12[(tonic + 4) % 12]+']';
-		}
-	}
-	find7Label(tonic: number, allNotes: number[]): string {
-		let counts = this.allNotes2base(allNotes);
-		if (counts[(tonic + 10) % 12] > 0) {
-			return '7';
-		} else {
-			return '';
-		}
-	}
-	findTonic(allNotes: number[]): number {
-		let notes12 = this.allNotes2base(allNotes);
-		let maxCount = 0;
-		let halfNum = -1;
-		for (let ii = 0; ii < 12; ii++) {
-			let qN = (ii + 7) % 12;
-			//if (counts[ii] > 0 && counts[qN] > 0 && counts[ii] > 1.1 * counts[qN]) {
-			//if (counts[ii] > 0 && counts[qN] > 0 && counts[ii] > 1.1 * counts[qN]) {
-			//console.log(noteNames[ii], counts[ii] + '+' + counts[qN] + '=' + (counts[ii] + counts[qN]));
-			if (maxCount < notes12[ii] + notes12[qN]) {
-				maxCount = notes12[ii] + notes12[qN];
-				halfNum = ii;
-			}
-			//}
-		}
-		//console.log(halfNum,counts);
-		return halfNum;
 	}
 
-	findNearChord(allNotes: number[]): number {
-		let notes12 = this.allNotes2base(allNotes);
-		let maxCount = 0;
-		let halfNum = -1;
-		for (let ii = 0; ii < 12; ii++) {
-			let qN = (ii + 7) % 12;
-			if (maxCount < notes12[ii] + notes12[qN]) {
-				maxCount = notes12[ii] + notes12[qN];
-				halfNum = ii;
-			}
-			//}
-		}
-		//console.log(halfNum,counts);
-		return halfNum;
-	}
-	isChordConsists(base: PitchesStatistics, another: PitchesStatistics): boolean {
-		if (base.tone == another.tone) {
-			if (base.sept > 0) {
-				if (base.min > 0 && another.maj == 0) {
-					if (base.maj > 0 && another.min == 0) {
-						return true;
-					}
-				}
-			}
-		}
-		return false;
-	}
-	fillChordInfo(tone12: number, counts: number[]): PitchesStatistics {
-		let rz: PitchesStatistics = { tone: tone12, nI: 0, nIV: 0, nV: 0, min: 0, maj: 0, sept: 0 };
-		for (let ii = 0; ii < counts.length; ii++) {
-			if (counts[ii]) {
-				if ((ii % 12) == tone12) rz.nI = rz.nI + counts[ii];
-				if ((ii % 12) == ((tone12 + 5) % 12)) rz.nIV = rz.nIV + counts[ii];
-				if ((ii % 12) == ((tone12 + 7) % 12)) rz.nV = rz.nV + counts[ii];
-				if ((ii % 12) == ((tone12 + 3) % 12)) rz.min = rz.min + counts[ii];
-				if ((ii % 12) == ((tone12 + 4) % 12)) rz.maj = rz.maj + counts[ii];
-				if ((ii % 12) == ((tone12 + 10) % 12)) rz.sept = rz.sept + counts[ii];
-			}
-		}
-		return rz;
-	}
-	countNotesAll(barNo: number, from: Zvoog_Metre, to: Zvoog_Metre, project: Zvoog_Project): number[] {
-		let counts: number[] = [];
-		for (let tt = 0; tt < project.tracks.length; tt++) {
-			let trackMeasure = project.tracks[tt].measures[barNo];
-			for (let cc = 0; cc < trackMeasure.chords.length; cc++) {
-				let trackMeasureChord = trackMeasure.chords[cc];
-				let mm = MMUtil().set(trackMeasureChord.skip);
-				if ((!mm.less(from)) && mm.less(to)) {
-					for (let pp = 0; pp < trackMeasureChord.pitches.length; pp++) {
-						let halftone = trackMeasureChord.pitches[pp];
-						counts[halftone] = (counts[halftone]) ? counts[halftone] : 0;
-						counts[halftone]++;
-					}
-				}
-			}
-		}
-		return counts;
-	}*/
 	adjustContentByMeter(currentProject: Zvoog_Project) {
 		for (let ii = 0; ii < currentProject.timeline.length; ii++) {
 			let barMetre = MMUtil().set(currentProject.timeline[ii].metre);
