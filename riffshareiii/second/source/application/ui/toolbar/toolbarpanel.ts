@@ -12,11 +12,14 @@ class UIToolbar {
 
 	toolBarRow: TileRectangle;
 
+	toolbarLabel: TileText;
+
 	constructor() {
 		//
 	}
-	
+
 	createToolbar(): TileLayerDefinition[] {
+		console.log('createToolbar');
 		/*this.openRightMenuButton = new ToolBarButton([/icon_moveright,/icon_ver_menu], 0, 2, (nn: number) => {
 			globalCommandDispatcher.resetAnchor(this.toolBarGroup, this.toolBarAnchor, LevelModes.overlay);
 
@@ -63,6 +66,7 @@ class UIToolbar {
 		//this.redoButton = new ToolBarButton([icon_redo], -1, 2, (nn: number) => {
 		//	globalCommandDispatcher.exe.redo(1);
 		//});
+		this.toolbarLabel = { x: 0, y: 0, text: 'Test dtring for testing', css: 'firstTrackLabel05' };
 		this.toolBarRow = { x: 0, y: 0, w: 4.4, h: 2, rx: 0.25, ry: 0.25, css: 'fillShadow' };
 		this.toolBarGroup = (document.getElementById("toolBarPanelGroup") as any) as SVGElement;
 		this.toolBarAnchor = {
@@ -72,8 +76,9 @@ class UIToolbar {
 			, content: [
 				//this.openRightMenuButton.iconLabelButton.anchor
 				//, 
-				this.toolBarRow,
-				this.undoButton.iconLabelButton.anchor
+				this.toolbarLabel
+				, this.toolBarRow
+				, this.undoButton.iconLabelButton.anchor
 				, this.redoButton.iconLabelButton.anchor
 				, this.playStopButton.iconLabelButton.anchor
 				, this.backHomeButton.iconLabelButton.anchor
@@ -87,6 +92,7 @@ class UIToolbar {
 		return [this.toolBarLayer];
 	}
 	resizeToolbar(viewWIdth: number, viewHeight: number) {
+		console.log('resizeToolbar');
 		this.toolBarAnchor.xx = 0;
 		this.toolBarAnchor.yy = 0;
 		this.toolBarAnchor.ww = viewWIdth;
@@ -98,5 +104,23 @@ class UIToolbar {
 		this.backHomeButton.resize(viewWIdth, viewHeight);
 		this.toolBarRow.y = viewHeight - 1.1;
 		this.toolBarRow.x = viewWIdth / 2 - 2.2;
+		if (globalCommandDispatcher.cfg().data.tracks.length) {
+			let farorder = globalCommandDispatcher.calculateRealTrackFarOrder();
+			let soloOnly = globalCommandDispatcher.soloOnly();
+			let css = 'firstTrackLabel05';
+			if ((soloOnly && globalCommandDispatcher.cfg().data.tracks[farorder[0]].performer.state != 2)
+				 || ((!soloOnly) && globalCommandDispatcher.cfg().data.tracks[farorder[0]].performer.state == 1)) {
+				css = 'firstTrackMute05';
+			}
+			this.toolbarLabel.text = globalCommandDispatcher.cfg().data.tracks[farorder[0]].title;
+			this.toolbarLabel.css = css;
+			this.toolbarLabel.y = viewHeight;
+			this.toolbarLabel.x = 0;
+		} else {
+			this.toolbarLabel.text = '';
+		}
+		console.log(this.toolbarLabel.text);
+
+
 	}
 }

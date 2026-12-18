@@ -245,7 +245,7 @@ class StateDiff {
     }
 }
 let goHomeBackURL = '';
-let applicationVersion = '1.8.35';
+let applicationVersion = '1.8.36';
 function startApplication() {
     console.log('startApplication v', applicationVersion);
     document.title = 'v' + applicationVersion + ' DAW1024';
@@ -3453,6 +3453,7 @@ class UIToolbar {
     constructor() {
     }
     createToolbar() {
+        console.log('createToolbar');
         this.redoButton = new ToolBarButton([icon_redo], 0, 0.5, (nn) => {
             globalCommandDispatcher.exe.redo(1);
         });
@@ -3475,6 +3476,7 @@ class UIToolbar {
                 }
             }
         });
+        this.toolbarLabel = { x: 0, y: 0, text: 'Test dtring for testing', css: 'firstTrackLabel05' };
         this.toolBarRow = { x: 0, y: 0, w: 4.4, h: 2, rx: 0.25, ry: 0.25, css: 'fillShadow' };
         this.toolBarGroup = document.getElementById("toolBarPanelGroup");
         this.toolBarAnchor = {
@@ -3482,6 +3484,7 @@ class UIToolbar {
             minZoom: zoomPrefixLevelsCSS[0].minZoom,
             beforeZoom: zoomPrefixLevelsCSS[zoomPrefixLevelsCSS.length - 1].minZoom,
             content: [
+                this.toolbarLabel,
                 this.toolBarRow,
                 this.undoButton.iconLabelButton.anchor,
                 this.redoButton.iconLabelButton.anchor,
@@ -3497,6 +3500,7 @@ class UIToolbar {
         return [this.toolBarLayer];
     }
     resizeToolbar(viewWIdth, viewHeight) {
+        console.log('resizeToolbar');
         this.toolBarAnchor.xx = 0;
         this.toolBarAnchor.yy = 0;
         this.toolBarAnchor.ww = viewWIdth;
@@ -3507,6 +3511,23 @@ class UIToolbar {
         this.backHomeButton.resize(viewWIdth, viewHeight);
         this.toolBarRow.y = viewHeight - 1.1;
         this.toolBarRow.x = viewWIdth / 2 - 2.2;
+        if (globalCommandDispatcher.cfg().data.tracks.length) {
+            let farorder = globalCommandDispatcher.calculateRealTrackFarOrder();
+            let soloOnly = globalCommandDispatcher.soloOnly();
+            let css = 'firstTrackLabel05';
+            if ((soloOnly && globalCommandDispatcher.cfg().data.tracks[farorder[0]].performer.state != 2)
+                || ((!soloOnly) && globalCommandDispatcher.cfg().data.tracks[farorder[0]].performer.state == 1)) {
+                css = 'firstTrackMute05';
+            }
+            this.toolbarLabel.text = globalCommandDispatcher.cfg().data.tracks[farorder[0]].title;
+            this.toolbarLabel.css = css;
+            this.toolbarLabel.y = viewHeight;
+            this.toolbarLabel.x = 0;
+        }
+        else {
+            this.toolbarLabel.text = '';
+        }
+        console.log(this.toolbarLabel.text);
     }
 }
 class ToolBarButton {
@@ -5125,37 +5146,6 @@ class LeftPanel {
             };
             this.leftZoomAnchors[zz].content.push(titleLabel);
             let soloOnly = globalCommandDispatcher.soloOnly();
-            if (zz < 5) {
-                if (globalCommandDispatcher.cfg().data.tracks.length > 0) {
-                    let farorder = globalCommandDispatcher.calculateRealTrackFarOrder();
-                    let preCSS = 'firstTrackLabel';
-                    if ((soloOnly && globalCommandDispatcher.cfg().data.tracks[0].performer.state != 2) || ((!soloOnly) && globalCommandDispatcher.cfg().data.tracks[0].performer.state == 1)) {
-                        preCSS = 'firstTrackMute';
-                    }
-                    let trackLabel = {
-                        x: 0,
-                        y: globalCommandDispatcher.cfg().gridTop() + globalCommandDispatcher.cfg().gridHeight(),
-                        text: globalCommandDispatcher.cfg().data.tracks[farorder[0]].title,
-                        css: preCSS + zoomPrefixLevelsCSS[zz].prefix
-                    };
-                    this.leftZoomAnchors[zz].content.push(trackLabel);
-                    for (let farIdx = 1; farIdx < farorder.length; farIdx++) {
-                        let tr = farorder[farIdx];
-                        let preCSS = 'otherTrackLabel';
-                        if ((soloOnly && globalCommandDispatcher.cfg().data.tracks[tr].performer.state != 2) || ((!soloOnly) && globalCommandDispatcher.cfg().data.tracks[tr].performer.state == 1)) {
-                            preCSS = 'otherTrackMute';
-                        }
-                        let trackLabel = {
-                            x: 0,
-                            y: globalCommandDispatcher.cfg().gridTop() + globalCommandDispatcher.cfg().gridHeight()
-                                - (1 + farIdx) * globalCommandDispatcher.cfg().notePathHeight,
-                            text: globalCommandDispatcher.cfg().data.tracks[tr].title,
-                            css: preCSS + zoomPrefixLevelsCSS[zz].prefix
-                        };
-                        this.leftZoomAnchors[zz].content.push(trackLabel);
-                    }
-                }
-            }
             if (zz < 5) {
                 for (let ss = 0; ss < globalCommandDispatcher.cfg().data.percussions.length; ss++) {
                     let preCSS = 'samplerRowLabel';

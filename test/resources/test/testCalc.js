@@ -1863,4 +1863,47 @@ function density9() {
     }
 }
 density9();
-*/ 
+*/
+function test11() {
+    console.log('test11', datarows);
+    var ssstartIdx = Math.round(Math.random() * 1000);
+    //let stepSize = 1;
+    console.log('start', ssstartIdx);
+    var _loop_3 = function (pp) {
+        var stat = [];
+        var startIdx = ssstartIdx + pp;
+        for (var ii = 0; ii < rowLen; ii++) {
+            var exsts = ballExists(ii + 1, datarows[startIdx]);
+            var label = '';
+            var len = 0;
+            for (var stepSize = 1; stepSize < 17; stepSize++) {
+                var count = 0;
+                for (var kk = 1; kk < 100; kk++) {
+                    if (ballExists(ii + 1, datarows[startIdx + kk * stepSize])) {
+                        break;
+                    }
+                    count++;
+                }
+                label = label + ' ' + count;
+                len = len + count;
+            }
+            label = label + ' ';
+            label = '';
+            if (exsts) {
+                //console.log('[' + (1 + ii) + ']' + label+' : '+len);
+                stat.push({ part: '', ball: '[' + (1 + ii) + ']', level: len });
+            }
+            else {
+                //console.log(' ' + (1 + ii) + ' ' + label+' : '+len);
+                stat.push({ part: '', ball: ' ' + (1 + ii) + ' ', level: len });
+            }
+        }
+        stat.sort(function (aa, bb) { return aa.level - bb.level; });
+        stat.map(function (vv) { return vv.part = padLen(' ', Math.round(10 * vv.level / stat[0].level)); });
+        console.log(stat);
+    };
+    for (var pp = 0; pp < 10; pp++) {
+        _loop_3(pp);
+    }
+}
+test11();

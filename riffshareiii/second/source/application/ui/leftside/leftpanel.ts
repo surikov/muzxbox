@@ -126,7 +126,7 @@ class LeftPanel {
 			};
 			this.leftZoomAnchors[zz].content.push(titleLabel);
 			let soloOnly = globalCommandDispatcher.soloOnly();
-			
+			/*
 			if (zz < 5) {
 				if (globalCommandDispatcher.cfg().data.tracks.length > 0) {
 					let farorder = globalCommandDispatcher.calculateRealTrackFarOrder();
@@ -157,7 +157,7 @@ class LeftPanel {
 						this.leftZoomAnchors[zz].content.push(trackLabel);
 					}
 				}
-			}
+			}*/
 			if (zz < 5) {
 				for (let ss = 0; ss < globalCommandDispatcher.cfg().data.percussions.length; ss++) {
 					let preCSS = 'samplerRowLabel';
