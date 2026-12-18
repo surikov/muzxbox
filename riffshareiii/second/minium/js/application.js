@@ -3521,7 +3521,7 @@ class UIToolbar {
             }
             this.toolbarLabel.text = globalCommandDispatcher.cfg().data.tracks[farorder[0]].title;
             this.toolbarLabel.css = css;
-            this.toolbarLabel.y = viewHeight;
+            this.toolbarLabel.y = viewHeight - 0.85;
             this.toolbarLabel.x = 0;
         }
         else {
