@@ -404,7 +404,12 @@
 	pointer-events: none;
 }
 
-
+.firstTrackMute025 {
+	fill: var(--line-color);
+	fill-opacity: 15%;
+	font-size: calc(2*0.15*var(--tapSize));
+	pointer-events: none;
+}
 .firstTrackMute05 {
 	fill: var(--line-color);
 	fill-opacity: 15%;
