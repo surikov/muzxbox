@@ -507,7 +507,7 @@ function dumpRowWaitColor(rows: BallsRow[], color: string, shiftX: number) {
 	let lbl = '';
 	//greyStat = [];
 	let grey2 = '#33333333';
-	let grey = '#333333ff';
+	let grey1 = '#333333ff';
 	let prexmid = -1;
 	for (let rr = 0; rr < rowsVisibleCount; rr++) {
 		let arr: { ball: number, summ: number }[] = [];
@@ -585,12 +585,12 @@ function dumpRowWaitColor(rows: BallsRow[], color: string, shiftX: number) {
 			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin2 / 2, toY: yyy, color: grey2, manual: false });
 			markLines.push({ fromX: xxx + end2 / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: grey2, manual: false });
 
-			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin / 2, toY: yyy, color: grey, manual: false });
-			markLines.push({ fromX: xxx + end / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: grey, manual: false });
+			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin / 2, toY: yyy, color: grey1, manual: false });
+			markLines.push({ fromX: xxx + end / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: grey1, manual: false });
 
 			let xmid = ((xxx + end / 2) + (xxx + begin / 2)) / 2;
 			if (prexmid > -1) {
-				markLines.push({ fromX: xmid, fromY: yyy, toX: prexmid, toY: yyy - 0.5, color: grey, manual: false, light: true });
+				markLines.push({ fromX: xmid, fromY: yyy, toX: prexmid, toY: yyy - 0.5, color: grey1, manual: false, light: true });
 			}
 			prexmid=xmid;
 		}
@@ -622,7 +622,7 @@ function makeWader(ballFills: { ball: number, summ: number }[]) {
 }
 function dumpRowFillsColor(rows: BallsRow[], color: string, shiftX: number) {
 	let green2 = '#00990033';
-	let green = '#009900ff';
+	let green1 = '#009900ff';
 	let lbl = '';
 	//console.log(lbl);
 	//greenStat = [];
@@ -696,12 +696,12 @@ function dumpRowFillsColor(rows: BallsRow[], color: string, shiftX: number) {
 			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin2 / 2, toY: yyy, color: green2, manual: false });
 			markLines.push({ fromX: xxx + end2 / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: green2, manual: false });
 
-			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin / 2, toY: yyy, color: green, manual: false });
-			markLines.push({ fromX: xxx + end / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: green, manual: false });
+			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin / 2, toY: yyy, color: green1, manual: false });
+			markLines.push({ fromX: xxx + end / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: green1, manual: false });
 
 			let xmid = ((xxx + end / 2) + (xxx + begin / 2)) / 2;
 			if (prexmid > -1) {
-				markLines.push({ fromX: xmid, fromY: yyy, toX: prexmid, toY: yyy - 0.5, color: green, manual: false, light: true });
+				markLines.push({ fromX: xmid, fromY: yyy, toX: prexmid, toY: yyy - 0.5, color: green1, manual: false, light: true });
 			}
 			prexmid = xmid;
 		}
@@ -715,10 +715,10 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 
 	let ratioPre = 0.99;//0.99;
 
-	let red = '#ff6633ff';
+	let red1 = '#ff6633ff';
 	let red2 = '#ff663366';
 	let blue2 = '#3333ff33';
-	let blue = '#3333ffff';
+	let blue1 = '#3333ffff';
 	let mgnt = '#ff00ffff';
 
 	let blueLeftRight: { left: number, right: number }[] = [];
@@ -829,13 +829,13 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 			markLines.push({ fromX: xxx, fromY: yyy, toX: x2 - end2 / 2, toY: yyy, color: blue2, manual: false });
 
 
-			markLines.push({ fromX: x2, fromY: yyy, toX: x2 - begin1 / 2, toY: yyy, color: blue, manual: false });
-			markLines.push({ fromX: xxx, fromY: yyy, toX: x2 - end1 / 2, toY: yyy, color: blue, manual: false });
+			markLines.push({ fromX: x2, fromY: yyy, toX: x2 - begin1 / 2, toY: yyy, color: blue1, manual: false });
+			markLines.push({ fromX: xxx, fromY: yyy, toX: x2 - end1 / 2, toY: yyy, color: blue1, manual: false });
 
 
 			let xmid = ((x2 - begin1 / 2) + (x2 - end1 / 2)) / 2;
 			if (prexmid > -1) {
-				markLines.push({ fromX: xmid, fromY: yyy, toX: prexmid, toY: yyy - 0.5, color: blue, manual: false, light: true });
+				markLines.push({ fromX: xmid, fromY: yyy, toX: prexmid, toY: yyy - 0.5, color: blue1, manual: false, light: true });
 			}
 			prexmid = xmid;
 
@@ -865,12 +865,12 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 
 			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin2 / 2, toY: yyy, color: red2, manual: false });
 			markLines.push({ fromX: xxx + end2 / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: red2, manual: false });
-			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin1 / 2, toY: yyy, color: red, manual: false });
-			markLines.push({ fromX: xxx + end1 / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: red, manual: false });
+			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin1 / 2, toY: yyy, color: red1, manual: false });
+			markLines.push({ fromX: xxx + end1 / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: red1, manual: false });
 
 			let xmid = ((xxx + end1 / 2) + (xxx + begin1 / 2)) / 2;
 			if (prered > -1) {
-				markLines.push({ fromX: xmid, fromY: yyy, toX: prered, toY: yyy - 0.5, color: red, manual: false, light: true });
+				markLines.push({ fromX: xmid, fromY: yyy, toX: prered, toY: yyy - 0.5, color: red1, manual: false, light: true });
 			}
 			prered=xmid;
 
