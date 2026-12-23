@@ -508,6 +508,7 @@ function dumpRowWaitColor(rows: BallsRow[], color: string, shiftX: number) {
 	//greyStat = [];
 	let grey2 = '#33333333';
 	let grey = '#333333ff';
+	let prexmid = -1;
 	for (let rr = 0; rr < rowsVisibleCount; rr++) {
 		let arr: { ball: number, summ: number }[] = [];
 		for (let nn = 0; nn < rowLen; nn++) {
@@ -587,6 +588,11 @@ function dumpRowWaitColor(rows: BallsRow[], color: string, shiftX: number) {
 			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin / 2, toY: yyy, color: grey, manual: false });
 			markLines.push({ fromX: xxx + end / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: grey, manual: false });
 
+			let xmid = ((xxx + end / 2) + (xxx + begin / 2)) / 2;
+			if (prexmid > -1) {
+				markLines.push({ fromX: xmid, fromY: yyy, toX: prexmid, toY: yyy - 0.5, color: grey, manual: false, light: true });
+			}
+			prexmid=xmid;
 		}
 
 	}
@@ -620,6 +626,7 @@ function dumpRowFillsColor(rows: BallsRow[], color: string, shiftX: number) {
 	let lbl = '';
 	//console.log(lbl);
 	//greenStat = [];
+	let prexmid = -1;
 	for (let rr = 0; rr < rowsVisibleCount; rr++) {
 		let precounts: number[] = calcRowPatterns(rr + 1, rows);
 		let ballFills: { ball: number, fills: { dx1: number, dx2: number }[], summ: number }[] = calculateBallTriadChain(rr, rows, precounts);
@@ -692,6 +699,11 @@ function dumpRowFillsColor(rows: BallsRow[], color: string, shiftX: number) {
 			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin / 2, toY: yyy, color: green, manual: false });
 			markLines.push({ fromX: xxx + end / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: green, manual: false });
 
+			let xmid = ((xxx + end / 2) + (xxx + begin / 2)) / 2;
+			if (prexmid > -1) {
+				markLines.push({ fromX: xmid, fromY: yyy, toX: prexmid, toY: yyy - 0.5, color: green, manual: false, light: true });
+			}
+			prexmid = xmid;
 		}
 
 
@@ -710,7 +722,8 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 	let mgnt = '#ff00ffff';
 
 	let blueLeftRight: { left: number, right: number }[] = [];
-
+	let prexmid = -1;
+	let prered=-1;
 	for (let rr = 0; rr < rowsVisibleCount; rr++) {
 		if (rr > rows.length - 6) break;
 		let calcs: { ball: number, fills: { dx1: number, dx2: number }[], summ: number, logr: number }[];
@@ -743,7 +756,7 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 
 		lbl = '';
 		let begin1 = -1;
-		let end = -1;
+		let end1 = -1;
 		let begin2 = -1;
 		let end2 = -1;
 
@@ -754,7 +767,7 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 				if (showFirstRow || rr > 0) {
 
 					lbl = '[' + pad0('' + first[kk].ball, 2) + ']' + lbl;
-					end = kk;
+					end1 = kk;
 					if (begin1 == -1) {
 						begin1 = kk;
 					}
@@ -771,7 +784,7 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 		for (let kk = 0; kk < first.length; kk++) {
 			if (ballExists(first[kk].ball, rows[rr])) {
 				if (showFirstRow || rr > 0) {
-					if (kk < end) {
+					if (kk < end1) {
 						end2 = kk;
 					}
 					if (begin2 == -1 && kk > begin1) {
@@ -781,7 +794,7 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 			}
 		}
 
-		lbl = padLen('' + padLen('' + (rowLen - end - 1), 2) + ':' + padLen('' + (rowLen - begin1 - 1), 2) + '(' + padLen('' + begin1, 2) + '): blue ', 20) + lbl;
+		lbl = padLen('' + padLen('' + (rowLen - end1 - 1), 2) + ':' + padLen('' + (rowLen - begin1 - 1), 2) + '(' + padLen('' + begin1, 2) + '): blue ', 20) + lbl;
 		if (rr == 0) {
 
 			dumpInfo2('statblue', lbl);
@@ -817,27 +830,34 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 
 
 			markLines.push({ fromX: x2, fromY: yyy, toX: x2 - begin1 / 2, toY: yyy, color: blue, manual: false });
-			markLines.push({ fromX: xxx, fromY: yyy, toX: x2 - end / 2, toY: yyy, color: blue, manual: false });
+			markLines.push({ fromX: xxx, fromY: yyy, toX: x2 - end1 / 2, toY: yyy, color: blue, manual: false });
+
+
+			let xmid = ((x2 - begin1 / 2) + (x2 - end1 / 2)) / 2;
+			if (prexmid > -1) {
+				markLines.push({ fromX: xmid, fromY: yyy, toX: prexmid, toY: yyy - 0.5, color: blue, manual: false, light: true });
+			}
+			prexmid = xmid;
 
 		}
 		//console.log(begin1,end);
-		blueLeftRight.push({ left: rowLen - end, right: begin1 });
+		blueLeftRight.push({ left: rowLen - end1, right: begin1 });
 
 		if (showFirstRow || rr > 0) {
 			begin1 = rowLen + 1;
-			end = 0;
+			end1 = 0;
 			let begin2 = rowLen + 1;
 			let end2 = 0;
 			for (let kk = 0; kk < rows[rr].balls.length; kk++) {
 				if (rows[rr].balls[kk] < begin1) begin1 = rows[rr].balls[kk];
-				if (rows[rr].balls[kk] > end) end = rows[rr].balls[kk];
+				if (rows[rr].balls[kk] > end1) end1 = rows[rr].balls[kk];
 			}
 			for (let kk = 0; kk < rows[rr].balls.length; kk++) {
 				if (rows[rr].balls[kk] < begin2 && rows[rr].balls[kk] > begin1) begin2 = rows[rr].balls[kk];
-				if (rows[rr].balls[kk] > end2 && rows[rr].balls[kk] < end) end2 = rows[rr].balls[kk];
+				if (rows[rr].balls[kk] > end2 && rows[rr].balls[kk] < end1) end2 = rows[rr].balls[kk];
 			}
 			begin1--;
-			end--;
+			end1--;
 			begin2--;
 			end2--;
 			yyy = rowsVisibleCount + 22 + 0.66 * rr + skipRowsCount;
@@ -846,10 +866,15 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin2 / 2, toY: yyy, color: red2, manual: false });
 			markLines.push({ fromX: xxx + end2 / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: red2, manual: false });
 			markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + begin1 / 2, toY: yyy, color: red, manual: false });
-			markLines.push({ fromX: xxx + end / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: red, manual: false });
+			markLines.push({ fromX: xxx + end1 / 2, fromY: yyy, toX: xxx + (rowLen - 1) / 2, toY: yyy, color: red, manual: false });
+
+			let xmid = ((xxx + end1 / 2) + (xxx + begin1 / 2)) / 2;
+			if (prered > -1) {
+				markLines.push({ fromX: xmid, fromY: yyy, toX: prered, toY: yyy - 0.5, color: red, manual: false, light: true });
+			}
+			prered=xmid;
 
 		}
-
 
 
 		/*
@@ -880,27 +905,42 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 		}
 		//paintCellsGreen(ratioPre, calcs, minCnt, svg, df, rr, rows);
 	}
-	let szDiff = 6;
-	for (let mmm = 0; mmm < 98 - szDiff; mmm++) {
-		let blueLeftDiffSumm = 0;
-		let blueRighDiffSumm = 0;
-		for (let ii = 1; ii < szDiff; ii++) {
-			blueLeftDiffSumm = blueLeftDiffSumm + Math.abs(blueLeftRight[mmm + ii].left - blueLeftRight[mmm + ii + 1].left);
-			blueRighDiffSumm = blueRighDiffSumm + Math.abs(blueLeftRight[mmm + ii].right - blueLeftRight[mmm + ii + 1].right);
-		}
-		blueLeftDiffSumm = blueLeftDiffSumm / szDiff;
-		blueRighDiffSumm = blueRighDiffSumm / szDiff;
-		//var span: HTMLElement = (document.getElementById('statdump') as any) as HTMLElement;
-		//span.innerText = '' + szDiff + ": blue diff: " + Math.round(blueLeftDiffSumm) + ' | ' + Math.round(blueRighDiffSumm);
-		//console.log(mmm, Math.round(blueLeftDiffSumm), Math.round(blueRighDiffSumm));
-		let yyy = rowsVisibleCount + 22 + 0.66 * mmm + skipRowsCount + 0.33;
-		let xxx = 0 * rowLen / 2
-		let invLeftWidth = blueLeftDiffSumm * blueLeftDiffSumm / 10;
-		let invRightWidth = blueRighDiffSumm * blueRighDiffSumm / 10;
-		//console.log(mmm, invLeftWidth, invRightWidth);
-		markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + invLeftWidth, toY: yyy, color: mgnt, manual: false, light: true });
-		markLines.push({ fromX: xxx + rowLen / 2 - invRightWidth, fromY: yyy, toX: xxx + rowLen / 2, toY: yyy, color: mgnt, manual: false, light: true });
+	//let szDiff = 6;
+	//for (let mmm = 0; mmm < 98 - szDiff; mmm++) {
+	/*let onerow = rows[mmm+1];
+	var total = 0;
+	for (var kkk = 0; kkk < onerow.balls.length; kkk++) {
+		total = total + onerow.balls[kkk];
 	}
+	var avg = total / onerow.balls.length;
+	console.log(avg,rows);
+	*/
+	//let average = rows[0].balls => rows[0].balls.reduce((a, b) => a + b) / rows[0].balls.length;
+	//console.log(rows);
+
+
+
+	/*
+	let blueLeftDiffSumm = 0;
+	let blueRighDiffSumm = 0;
+	for (let ii = 1; ii < szDiff; ii++) {
+		blueLeftDiffSumm = blueLeftDiffSumm + Math.abs(blueLeftRight[mmm + ii].left - blueLeftRight[mmm + ii + 1].left);
+		blueRighDiffSumm = blueRighDiffSumm + Math.abs(blueLeftRight[mmm + ii].right - blueLeftRight[mmm + ii + 1].right);
+	}
+	blueLeftDiffSumm = blueLeftDiffSumm / szDiff;
+	blueRighDiffSumm = blueRighDiffSumm / szDiff;
+	//var span: HTMLElement = (document.getElementById('statdump') as any) as HTMLElement;
+	//span.innerText = '' + szDiff + ": blue diff: " + Math.round(blueLeftDiffSumm) + ' | ' + Math.round(blueRighDiffSumm);
+	//console.log(mmm, Math.round(blueLeftDiffSumm), Math.round(blueRighDiffSumm));
+	let yyy = rowsVisibleCount + 22 + 0.66 * mmm + skipRowsCount + 0.33;
+	let xxx = 0 * rowLen / 2
+	let invLeftWidth = blueLeftDiffSumm * blueLeftDiffSumm / 10;
+	let invRightWidth = blueRighDiffSumm * blueRighDiffSumm / 10;
+	//console.log(mmm, invLeftWidth, invRightWidth);
+	markLines.push({ fromX: xxx, fromY: yyy, toX: xxx + invLeftWidth, toY: yyy, color: mgnt, manual: false, light: true });
+	markLines.push({ fromX: xxx + rowLen / 2 - invRightWidth, fromY: yyy, toX: xxx + rowLen / 2, toY: yyy, color: mgnt, manual: false, light: true });
+	*/
+	//	}
 }
 
 function paintCellsBlue(ratioPre: number
@@ -1198,123 +1238,7 @@ function paintCellsGreen(svg: SVGElement, rowIdx: number, rows: BallsRow[]) {
 		//console.log( txt, cellColors,rows[rowIdx].balls);//, rows[rowIdx]);
 	}
 }
-function paintCellsGreen333(svg: SVGElement, rowIdx: number, rows: BallsRow[]) {
 
-	let cellColors: number[] = [];
-	for (let xx = 0; xx < rowLen; xx++) {
-		cellColors[xx] = cellColors[xx] ? cellColors[xx] : 0.0;
-		//if (rowIdx == 1 && xx == 4) {
-		for (let gg = 270 - 60; gg <= 270 + 60; gg = gg + 10) {
-			let left = sectorConsistsPointsAt(2, 8, gg - 15, gg - 5, xx, rowIdx, rows);
-			let center = sectorConsistsPointsAt(2, 8, gg - 5, gg + 5, xx, rowIdx, rows);
-			let right = sectorConsistsPointsAt(2, 8, gg + 5, gg + 15, xx, rowIdx, rows);
-			if (center >= 3 && (center > 2 * left || center > 2 * right)) {
-				if (sectorConsistsPointsAt(3, 3, gg - 5, gg + 5, xx, rowIdx, rows)) {
-					cellColors[xx] = cellColors[xx] + 2 * center;
-				} else {
-					if (sectorConsistsPointsAt(2, 2, gg - 5, gg + 5, xx, rowIdx, rows)) {
-						cellColors[xx] = cellColors[xx] + 4 * center;
-					} else {
-						if (sectorConsistsPointsAt(1, 1, gg - 5, gg + 5, xx, rowIdx, rows)) {
-							cellColors[xx] = cellColors[xx] + 8 * center;
-						} else {
-							cellColors[xx] = cellColors[xx] + 1 * center;
-						}
-					}
-				}
-			}
-			//console.log(gg,center);
-		}
-		//}
-	}
-	let max = 0;
-	for (let xx = 0; xx < rowLen; xx++) {
-		if (max < cellColors[xx]) {
-			max = cellColors[xx];
-		}
-	}
-
-	let m3 = Math.round(max / 3);
-	let cnt0 = 0;
-	let cnt1 = 0;
-	let cnt2 = 0;
-	let cnt3 = 0;
-	for (let xx = 0; xx < rowLen; xx++) {
-		cellColors[xx] = Math.round(cellColors[xx] / m3);
-		if (cellColors[xx] == 0) cnt0++;
-		if (cellColors[xx] == 1) cnt1++;
-		if (cellColors[xx] == 2) cnt2++;
-		if (cellColors[xx] == 3) cnt3++;
-	}
-	max = 3;
-	if (rowIdx == 0) {
-		console.log(rowIdx, 'white', cnt0, Math.round(1000 * ballsInRow * cnt0 / rowLen) / 1000
-			, 'grey', cnt1, Math.round(1000 * ballsInRow * cnt1 / rowLen) / 1000
-			, 'dark', cnt2, Math.round(1000 * ballsInRow * cnt2 / rowLen) / 1000
-			, 'black', cnt3, Math.round(1000 * ballsInRow * cnt3 / rowLen) / 1000
-			//, cellColors
-		);
-	}
-	for (let xx = 0; xx < rowLen; xx++) {
-		let idx = cellColors[xx] / max;
-		idx = (idx) ? idx : 0;
-		if (idx > 1) {
-			idx = 1;
-		}
-		idx = 255 - idx * 255;
-		addRect(svg, xx * cellSize - 0 * cellSize + 0 * rowLen * cellSize, topShift + 0 * cellSize + rowIdx * cellSize, cellSize, cellSize
-			, 'rgba(' + idx + ',' + idx + ',' + idx + ',1)');
-		addRect(svg, xx * cellSize - 0 * cellSize + 1 * rowLen * cellSize, topShift + 0 * cellSize + rowIdx * cellSize, cellSize, cellSize
-			, 'rgba(' + idx + ',' + idx + ',' + idx + ',1)');
-	}
-
-}
-function paintCellsGreen222(//ratioPre: number
-	//, calcs: { ball: number, fills: { dx1: number, dx2: number }[], summ: number, logr: number }[]
-	//, minCnt: number
-	svg: SVGElement
-	//, df: number
-	, rr: number
-	, rows: BallsRow[]
-) {
-
-	for (let ii = 0; ii < rowLen; ii++) {
-		let idx = 0;
-		let stepColor = 4 * ballsInRow;
-		for (let kk = 1; kk <= stepColor; kk++) {
-			if (ballExists(ii + 1, rows[rr + kk])) {
-				idx = idx + 4 * ballsInRow / kk;
-			}
-		}
-		idx = 1 - idx / ballsInRow;
-		//idx = ballsInRow * (idx * idx) / (stepColor * stepColor);
-		//console.log(idx);
-
-		//let color = 'rgba(0,0,255,' + idx + ')';
-		//let colorP = Math.floor(255 * (1 - idx));
-		//colorP = colorP * colorP / 255;
-		//if (colorP < 0) colorP = 0;
-		//if (colorP > 150) colorP = 150;
-		if (idx < 0) idx = 0;
-		if (idx > 1) idx = 1;
-		let color = 'rgba(0,200,0,' + idx + ')';
-		//color='rgba(0,0,255,0.5)';
-
-		addRect(svg
-			, ii * cellSize - 0 * cellSize + 0 * rowLen * cellSize
-			, topShift + 0 * cellSize + rr * cellSize
-			, cellSize
-			, cellSize //- 0.1
-			, color);
-		addRect(svg
-			, ii * cellSize - 0 * cellSize + 1 * rowLen * cellSize
-			, topShift + 0 * cellSize + rr * cellSize
-			, cellSize
-			, cellSize //- 0.1
-			, color);
-
-	}
-}
 
 function roundDown(num: number, base: number): number {
 	return Math.floor(num / base) * base;
@@ -1453,14 +1377,14 @@ function pad0(txt: string, sz: number) {
 	rez = rez + txt;
 	return rez;
 }
-function resetNumbs() {
+/*function resetNumbs() {
 	let lbl = ' ';
 	for (let ii = 0; ii < rowLen; ii++) {
 		lbl = lbl + pad0('' + (1 + ii), 2);
 		lbl = lbl + '  ';
 	}
 	dumpInfo2('statnums', padLen('', 20) + lbl);
-}
+}*/
 function addTails() {
 	clearNonManual();
 	let slicedrows: BallsRow[] = sliceRows(datarows, skipRowsCount, skipRowsCount + rowsSliceCount * 2);
@@ -1468,125 +1392,125 @@ function addTails() {
 	dumpRowFills(slicedrows);
 
 	fillCells();
-
-	mindata = [];
-	mxdata = [];
-
-	for (let ii = 0; ii < rowLen; ii++) {
-		let blue = rowLen - sortedBlue.indexOf(ii + 1) - 1;
-		let green = sortedGreen.indexOf(ii + 1);
-		let black = sortedGrey.indexOf(ii + 1);
-		let blueGreenDiff = Math.abs(blue - green);
-		let greenBlackDiff = Math.abs(green - black);
-		let blackBlueDiff = Math.abs(black - blue);
-		let mx = Math.max(blueGreenDiff, greenBlackDiff, blackBlueDiff);
-		mxdata.push({ ball: ii + 1, mx: mx });
-		let min = Math.min(blueGreenDiff, greenBlackDiff, blackBlueDiff);
-		mindata.push({ ball: ii + 1, min: min, diff: 0 });
-		if (ballExists(mindata[mindata.length - 1].ball, slicedrows[0])) {
-			mindata[mindata.length - 1].exists = true;
+	/*
+		mindata = [];
+		mxdata = [];
+	
+		for (let ii = 0; ii < rowLen; ii++) {
+			let blue = rowLen - sortedBlue.indexOf(ii + 1) - 1;
+			let green = sortedGreen.indexOf(ii + 1);
+			let black = sortedGrey.indexOf(ii + 1);
+			let blueGreenDiff = Math.abs(blue - green);
+			let greenBlackDiff = Math.abs(green - black);
+			let blackBlueDiff = Math.abs(black - blue);
+			let mx = Math.max(blueGreenDiff, greenBlackDiff, blackBlueDiff);
+			mxdata.push({ ball: ii + 1, mx: mx });
+			let min = Math.min(blueGreenDiff, greenBlackDiff, blackBlueDiff);
+			mindata.push({ ball: ii + 1, min: min, diff: 0 });
+			if (ballExists(mindata[mindata.length - 1].ball, slicedrows[0])) {
+				mindata[mindata.length - 1].exists = true;
+			}
 		}
-	}
-	let lbl = '';
-	mxdata.sort((a: { ball: number, mx: number }, b: { ball: number, mx: number }) => {
-		return a.mx - b.mx;
-	});
-	let begin = -1;
-	let end = -1;
-	for (let kk = 0; kk < mxdata.length; kk++) {
-		if (ballExists(mxdata[kk].ball, slicedrows[0])) {
-			if (showFirstRow) {
-
-				lbl = lbl + '[' + pad0('' + mxdata[kk].ball, 2) + ']';
-				end = kk;
-				if (begin == -1) {
-					begin = kk;
+		let lbl = '';
+		mxdata.sort((a: { ball: number, mx: number }, b: { ball: number, mx: number }) => {
+			return a.mx - b.mx;
+		});
+		let begin = -1;
+		let end = -1;
+		for (let kk = 0; kk < mxdata.length; kk++) {
+			if (ballExists(mxdata[kk].ball, slicedrows[0])) {
+				if (showFirstRow) {
+	
+					lbl = lbl + '[' + pad0('' + mxdata[kk].ball, 2) + ']';
+					end = kk;
+					if (begin == -1) {
+						begin = kk;
+					}
+				} else {
+	
+					lbl = lbl + ' ' + pad0('' + mxdata[kk].ball, 2) + ' ';
 				}
 			} else {
-
+	
 				lbl = lbl + ' ' + pad0('' + mxdata[kk].ball, 2) + ' ';
 			}
-		} else {
-
-			lbl = lbl + ' ' + pad0('' + mxdata[kk].ball, 2) + ' ';
 		}
-	}
-	dumpInfo2('statpurple', padLen('' + padLen('' + (0 + begin), 2) + ':' + padLen('' + end, 2) + '(' + padLen('' + (rowLen - end - 1), 2) + '): mx:', 20) + lbl);
-
-	lbl = '';
-	//let modidata=mindata.slice();
-	mindata.sort((a: { ball: number, min: number }, b: { ball: number, min: number }) => {
-		return a.min - b.min;
-	});
-	mincopy = mindata.slice();;
-	begin = -1;
-	end = -1;
-	for (let kk = 0; kk < mindata.length; kk++) {
-		if (ballExists(mindata[kk].ball, slicedrows[0])) {
-			if (showFirstRow) {
-
-				lbl = lbl + '[' + pad0('' + mindata[kk].ball, 2) + ']';
-				end = kk;
-				if (begin == -1) {
-					begin = kk;
+		dumpInfo2('statpurple', padLen('' + padLen('' + (0 + begin), 2) + ':' + padLen('' + end, 2) + '(' + padLen('' + (rowLen - end - 1), 2) + '): mx:', 20) + lbl);
+	
+		lbl = '';
+		//let modidata=mindata.slice();
+		mindata.sort((a: { ball: number, min: number }, b: { ball: number, min: number }) => {
+			return a.min - b.min;
+		});
+		mincopy = mindata.slice();;
+		begin = -1;
+		end = -1;
+		for (let kk = 0; kk < mindata.length; kk++) {
+			if (ballExists(mindata[kk].ball, slicedrows[0])) {
+				if (showFirstRow) {
+	
+					lbl = lbl + '[' + pad0('' + mindata[kk].ball, 2) + ']';
+					end = kk;
+					if (begin == -1) {
+						begin = kk;
+					}
+				} else {
+	
+					lbl = lbl + ' ' + pad0('' + mindata[kk].ball, 2) + ' ';
 				}
 			} else {
-
+	
 				lbl = lbl + ' ' + pad0('' + mindata[kk].ball, 2) + ' ';
 			}
-		} else {
-
-			lbl = lbl + ' ' + pad0('' + mindata[kk].ball, 2) + ' ';
 		}
-	}
-
-	dumpInfo2('statred', padLen('' + padLen('' + (0 + begin), 2) + ':' + padLen('' + end, 2) + '(' + padLen('' + (rowLen - end - 1), 2) + '): min:', 20) + lbl);
-
-
-	let minDist = 99;
-	let summDist = 0;
-	let maxDist = -1;
-	let purpleiff = padLen('', 21);
-	for (let kk = 0; kk < mxdata.length; kk++) {
-		let dist = 0;
-		for (let xx = 0; xx < mindata.length; xx++) {
-
-			if (mindata[xx].ball == mxdata[kk].ball) {
-				dist = xx - kk;
-				break;
+	
+		dumpInfo2('statred', padLen('' + padLen('' + (0 + begin), 2) + ':' + padLen('' + end, 2) + '(' + padLen('' + (rowLen - end - 1), 2) + '): min:', 20) + lbl);
+	
+	
+		let minDist = 99;
+		let summDist = 0;
+		let maxDist = -1;
+		let purpleiff = padLen('', 21);
+		for (let kk = 0; kk < mxdata.length; kk++) {
+			let dist = 0;
+			for (let xx = 0; xx < mindata.length; xx++) {
+	
+				if (mindata[xx].ball == mxdata[kk].ball) {
+					dist = xx - kk;
+					break;
+				}
 			}
+			purpleiff = purpleiff + padLen((dist > 0 ? '+' : '') + dist, 4);
+			summDist = summDist + Math.abs(dist);
+			if (minDist > Math.abs(dist)) minDist = Math.abs(dist);
+			if (maxDist < Math.abs(dist)) maxDist = Math.abs(dist);
 		}
-		purpleiff = purpleiff + padLen((dist > 0 ? '+' : '') + dist, 4);
-		summDist = summDist + Math.abs(dist);
-		if (minDist > Math.abs(dist)) minDist = Math.abs(dist);
-		if (maxDist < Math.abs(dist)) maxDist = Math.abs(dist);
-	}
-	let avgDist = Math.round(summDist / mindata.length);
-
-	let rediff = padLen('' + minDist + '/' + avgDist + '/' + maxDist, 21);
-	for (let kk = 0; kk < mindata.length; kk++) {
-		let dist = 0;
-		for (let xx = 0; xx < mxdata.length; xx++) {
-
-			if (mxdata[xx].ball == mindata[kk].ball) {
-				dist = xx - kk;
-				break;
+		let avgDist = Math.round(summDist / mindata.length);
+	
+		let rediff = padLen('' + minDist + '/' + avgDist + '/' + maxDist, 21);
+		for (let kk = 0; kk < mindata.length; kk++) {
+			let dist = 0;
+			for (let xx = 0; xx < mxdata.length; xx++) {
+	
+				if (mxdata[xx].ball == mindata[kk].ball) {
+					dist = xx - kk;
+					break;
+				}
 			}
+			rediff = rediff + padLen((dist > 0 ? '+' : '') + dist, 4);
+			mindata[kk].diff = dist;
 		}
-		rediff = rediff + padLen((dist > 0 ? '+' : '') + dist, 4);
-		mindata[kk].diff = dist;
-	}
-	var span: HTMLElement = (document.getElementById('infopurple') as any) as HTMLElement;
-	span.innerText = purpleiff;
-	span = (document.getElementById('infored') as any) as HTMLElement;
-	span.innerText = rediff;
-
-	mindata.sort((a: { diff: number }, b: { diff: number }) => {
-
-		return Math.abs(a.diff) - Math.abs(b.diff);
-	});
-
-	resetNumbs();
+		var span: HTMLElement = (document.getElementById('infopurple') as any) as HTMLElement;
+		span.innerText = purpleiff;
+		span = (document.getElementById('infored') as any) as HTMLElement;
+		span.innerText = rediff;
+	
+		mindata.sort((a: { diff: number }, b: { diff: number }) => {
+	
+			return Math.abs(a.diff) - Math.abs(b.diff);
+		});
+	*/
+	//resetNumbs();
 
 	//testTest2();
 	//testAbsDiff(skipRowsCount);
@@ -1594,468 +1518,6 @@ function addTails() {
 
 }
 
-function addTestLines1(data: { ball: number, color: string }[]) {
-	let bas = 19;
-	for (let ii = 0; ii < data.length; ii++) {
-		markLines.push({
-			fromX: data[ii].ball - 1
-			, fromY: skipRowsCount + 0.85 * (bas / data.length * ii)
-			, toX: data[ii].ball - 1
-			, toY: skipRowsCount + bas
-			, color: data[ii].color, manual: true
-		});
-		markLines.push({
-			fromX: data[ii].ball - 1 + rowLen
-			, fromY: skipRowsCount + 0.85 * (bas / data.length * ii)
-			, toX: data[ii].ball - 1 + rowLen
-			, toY: skipRowsCount + bas
-			, color: data[ii].color, manual: true
-		});
-	}
-}
-function addTestLines2(data: { ball: number, color: string }[]) {
-	let bas = 19;
-	for (let ii = 0; ii < data.length; ii++) {
-		markLines.push({
-			fromX: data[ii].ball - 1
-			, fromY: skipRowsCount + 0.85 * (bas - bas / data.length * ii)
-			, toX: data[ii].ball - 1
-			, toY: skipRowsCount + bas
-			, color: data[ii].color, manual: true
-		});
-		markLines.push({
-			fromX: data[ii].ball - 1 + rowLen
-			, fromY: skipRowsCount + 0.85 * (bas - bas / data.length * ii)
-			, toX: data[ii].ball - 1 + rowLen
-			, toY: skipRowsCount + bas
-			, color: data[ii].color, manual: true
-		});
-	}
-}
-function arrHas0(arr: number[]): boolean {
-	for (let ii = 1; ii < arr.length; ii++) {
-		if (arr[ii] == 0) {
-			return true;
-		}
-	}
-	return false;
-}
-
-/*
-function dumpStat22() {
-	console.log('dumpStat22');
-	let counts: number[] = [];
-	for (let ii = 1; ii < datarows.length - 3; ii++) {
-		let idx = datarows[ii + 0].balls[0];
-		if (idx) {
-			if (!(counts[idx])) {
-				counts[idx] = 0;
-			}
-			counts[idx]++;
-		}
-	}
-	let itog: number[] = [];
-	for (let ii = counts.length - 2; ii > 0; ii--) {
-		itog[ii] = Math.round(100 * counts[ii] / datarows.length) + ((itog[ii + 1]) ? itog[ii + 1] : 0);
-	}
-	console.log(counts, itog);
-	console.log(datarows.length);
-}
-function diffPart(a: number, b: number): number {
-	if (a > b) {
-		return a / b;
-	} else {
-		return b / a;
-	}
-}
-function dumpPairsCounts() {
-	let start = Math.round(Math.random() * 4321 + 1);
-	//let deep=4;
-	
-	let ball = datarows[start].balls[0];
-	console.log('dumpPairsCounts', start, datarows[start], datarows);
-	let line = '';
-	for (let kk = 0; kk < ball; kk++) {
-		line = line + 'I';
-	}
-	console.log(line, ball);
-	let preArr1 = [];
-	dumpPairsPatterns(start, preArr1, ball, 1);
-	dumpPairsPatterns(start, preArr1, ball, 2);
-	dumpPairsPatterns(start, preArr1, ball, 3);
-	dumpPairsPatterns(start, preArr1, ball, 4);
-	dumpPairsPatterns(start, preArr1, ball, 5);
-	dumpPairsPatterns(start, preArr1, ball, 6);
-	dumpPairsPatterns(start, preArr1, ball, 7);
-	console.log('dumpPairsPatterns', ball, preArr1);
-	
-}
-function dumpPairsPatterns(start, preArr, left, deep) {
-	for (let nn = start; nn < start + 100; nn++) {
-		if (datarows[nn].balls[0] >= left) {
-			let smm = 0;
-			for (let dd = 1; dd <= deep; dd++) {
-				smm = smm + datarows[nn + dd].balls[0];
-			}
-			let avg = Math.round(smm / deep);
-			if (nn == start) {
-				//console.log('first average',smm/deep);
-				let line = '';
-				for (let kk = 0; kk < smm / deep; kk++) {
-					line = line + '|';
-				}
-				console.log(line, smm / deep);
-			} else {
-				preArr[avg] = (preArr[avg]) ? preArr[avg] : [];
-				preArr[avg][deep] = (preArr[avg][deep]) ? preArr[avg][deep] : 0;
-				preArr[avg][deep]++;
-			}
-			//console.log(nn,datarows[nn]);
-		}
-	}
-	
-}
-function randBalls(count: number): number[] {
-	let test: number[] = [];
-	for (let ii = 0; ii < count; ii++) {
-		let ball = Math.floor(Math.random() * rowLen);
-		if (test[ball]) {
-			ii--;
-		} else {
-			test[ball] = 1;
-		}
-	}
-	return test;
-}
-function chackRow(selection: number[], row: BallsRow): number {
-	let foundcount = 0;
-	for (let ii = 1; ii <= rowLen; ii++) {
-		if (selection[ii]) {
-			if (ballExists(ii, row)) {
-				foundcount++;
-			}
-		}
-	}
-	return foundcount;
-}
-function checkAllRows(count: number) {
-	let calcs: number[] = [];
-	for (let ii = 1; ii < 5001; ii++) {
-		let chk = randBalls(count);
-		let cc = chackRow(chk, datarows[ii]);
-		calcs[cc] = (calcs[cc]) ? calcs[cc] : 0;
-		calcs[cc] = calcs[cc] + 2;
-	}
-	console.log(Math.floor(count), calcs);
-}
-*/
-/*
-function test4(){
-	console.log('test4');
-	//let high=10;
-	//let low=7
-	let cntx=0;
-	let cless=0;
-	let cmore=0;
-	for(let ii=2;ii<datarows.length-99;ii++){
-		let a0=datarows[ii+0].balls[0];
-		let a1=datarows[ii+1].balls[0];
-		let a2=datarows[ii+2].balls[0];
-		let a3=datarows[ii+3].balls[0];
-		if(a1<a2 && a2>a3 ){
-			if(a0>=a1 && a0>1){
-				console.log('+',a0,a1,a2,a3,':',ii);
-				cmore++;
-			}else{
-				console.log('-',a0,a1,a2,a3,':',ii);
-				cless++;
-			}
-			//console.log(ii);
-			cntx++;
-		}
-	}
-	console.log(cntx,cless,cmore,cmore/cntx);
-}
-*/
-function yetAnotherStat() {
-	let cnts: number[] = [];
-	for (let ii = 1; ii < datarows.length; ii++) {
-		let nn = datarows[ii].balls[0];
-		if (!(cnts[nn])) cnts[nn] = 0;
-		cnts[nn]++;
-	}
-	console.log('empty left', cnts);
-	for (let ii = 0; ii < cnts.length; ii++) {
-		console.log(ii, cnts[ii] / datarows.length);
-	}
-}
-function anotherStat() {
-	//let randProbe:number[]=[];
-	let sz = 15;
-	let ln = 4321;
-	let sm0 = 0;
-	let sm1 = 0;
-	let sm2 = 0;
-	let sm3 = 0;
-	let sm4 = 0;
-	let sm5 = 0;
-	let sm6 = 0;
-	for (let rn = 1; rn < ln; rn++) {
-		//let rn=1+Math.floor(Math.random()*datarows.length-1);
-		let hitCount = 0;
-		for (let ii = 0; ii < sz; ii++) {
-			let nxt = 1 + Math.floor(Math.random() * rowLen);
-			//console.log(nxt);
-			if (ballExists(nxt, datarows[rn])) {
-				hitCount++;
-			}
-		}
-		if (hitCount == 0) sm0++;
-		if (hitCount == 1) sm1++;
-		if (hitCount == 2) sm2++;
-		if (hitCount == 3) sm3++;
-		if (hitCount == 4) sm4++;
-		if (hitCount == 5) sm5++;
-		if (hitCount == 6) sm6++;
-		//sm=sm+hitCount;
-		//if(hitCount>ballsInRow)console.log(rn,':',hitCount);
-	}
-	console.log('random', sz, ln, '0-6:', sm0 / ln, sm1 / ln, sm2 / ln, sm3 / ln, sm4 / ln, sm5 / ln, sm6 / ln);
-}
-function testAbsDiff() {
-	testDumpAbsDiff(1);
-	testDumpAbsDiff(1001);
-	testDumpAbsDiff(2001);
-	testDumpAbsDiff(3001);
-	testDumpAbsDiff(4001);
-	/*testDumpAbsDiff(1, 2);
-	testDumpAbsDiff(1, 3);
-	testDumpAbsDiff(1, 4);
-	let frstcnt: number[] = [];
-	for (let ff = 1; ff < 5000; ff++) {
-		let bl = datarows[ff].balls[0];
-		frstcnt[bl] = frstcnt[bl] ? frstcnt[bl] : 0;
-		frstcnt[bl]++;
-	}
-	console.log(frstcnt);*/
-}
-function testDumpAbsDiff(strt: number) {//}, maxpre: number) {//, mincur: number) {
-	let count1 = 0;
-	let preDiffX: number[] = [];
-	let preDiffNo: number[] = [];
-	for (let ff = strt; ff < strt + 1000; ff++) {
-
-		//if (datarows[ff + 1].balls[0] >= maxpre) {
-		let sz = 6;
-		let smm = 0;
-		for (let ii = ff + 1; ii < ff + 1 + sz; ii++) {
-			smm = smm + Math.abs(datarows[ii].balls[0] - datarows[ii + 1].balls[0]);
-		}
-		let avg = Math.round(1 * smm / sz);
-		//avg = datarows[ff].balls[0];
-		preDiffX[avg] = preDiffX[avg] ? preDiffX[avg] : 0;
-		preDiffNo[avg] = preDiffNo[avg] ? preDiffNo[avg] : 0;
-		//if (datarows[ff].balls[0] >= mincur) {
-		if (datarows[ff].balls[0] > 4) {
-			count1++;
-			preDiffX[avg]++;
-		} else {
-			preDiffNo[avg]++;
-		}
-		//}
-		/*let frst = datarows[ff].balls[0];
-		let sz = 9;
-		let smm = 0;
-		for (let ii = ff + 1; ii < ff + 1 + sz; ii++) {
-			smm = smm + Math.abs(datarows[ii].balls[0] - datarows[ii + 1].balls[0]);
-		}
-		let avg = smm / sz;
-		if (Math.round(avg) == 3) {
-			let line = '';
-			for (let ii = 0; ii < frst; ii++) {
-				line = line + '◼';
-			}
-			console.log(line, frst, ff,avg);
-		} else {
-			//console.log(frst);
-		}*/
-	}
-	console.log(count1, preDiffX, preDiffNo);
-	let end = Math.max(preDiffX.length, preDiffNo.length);
-	for (let ii = 0; ii < end; ii++) {
-		console.log(ii, preDiffX[ii] / preDiffNo[ii], '' + preDiffX[ii] + '+' + preDiffNo[ii] + '=' + (preDiffX[ii] + preDiffNo[ii]));
-	}
-}
-function test9() {
-	let counts: number[] = [];
-	for (let ii = 1; ii < datarows.length; ii++) {
-		let nn = datarows[ii].balls[0];
-		counts[nn] = counts[nn] ? counts[nn] : 0;
-		counts[nn]++;
-	}
-	let last = 1;
-	let limit = 5;
-	let first = 6;
-
-	let freq: number[] = [];
-	let antifreq: number[] = [];
-	let found = 0;
-	for (let ii = 1; ii < datarows.length; ii++) {
-		let lastBall = datarows[ii].balls[0];
-		let cuarr = antifreq;
-		if (lastBall == last) {
-			cuarr = freq;
-		}
-		let lenCount = 0;
-		for (let kk = 1; ii + kk < datarows.length; kk++) {
-			let cuball = datarows[ii + kk].balls[0];
-			if (cuball > limit) {
-				if (cuball > first) {
-					cuarr[lenCount] = cuarr[lenCount] ? cuarr[lenCount] : 0;
-					cuarr[lenCount]++;
-					found++;
-				}
-				break;
-			}
-			lenCount++;
-		}
-		//}
-	}
-
-	console.log(freq);
-	console.log(antifreq);
-}
-function test10() {
-	let counts: number[] = [0];
-	for (let ii = 1; ii < datarows.length; ii++) {
-		let first = datarows[ii].balls[0];
-		counts[first] = counts[first] ? counts[first] : 0;
-		counts[first]++;
-	}
-	console.log(counts);
-	let min = 0;
-	for (let ii = 1; ii < counts.length; ii++) {
-		console.log(ii, Math.round(100 - 100 * min / datarows.length) + '%');
-		min = min + counts[ii];
-	}
-}
 init();
 addTails();
 
-//dumpPairsCounts();
-//let chk=randBalls(20);
-//anotherStat();
-//yetAnotherStat();
-//testAbsDiff();
-//test4();
-/*
-checkAllRows(rowLen * 1 / 4);
-checkAllRows(rowLen * 1 / 2);
-checkAllRows(rowLen * 3 / 4);
-*/
-/*
-let row = datarows[Math.round(Math.random() * 5000 + 1)];
-console.log(33, row);
-for (let ii = 0; ii < 10; ii++) {
-	console.log(chackRow(randBalls(33), row));
-}
-*/
-//test10();
-//console.log('start', datarows);
-
-
-//let gr = Math.PI / 180;
-/*
-console.log(Math.sin(210 * gr));
-console.log(Math.sin(240 * gr));
-console.log(Math.sin(270 * gr));
-console.log(Math.sin(300 * gr));
-console.log(Math.sin(330 * gr));
-*/
-/*
-for (let ray = 20; ray <= 90; ray = ray + 10) {
-	let points: number[][] = [];
-	let preX = -1;
-	let preY = -1;
-	for (let st = 1; st <= 7; st++) {
-		let xx = Math.round(st * Math.cos(ray * gr));
-		let yy = Math.round(st * Math.sin(ray * gr));
-		if (preX == xx && preY == yy) {
-			//
-		} else {
-			if (yy > 0) {
-				preX = xx;
-				preY = yy;
-				//console.log('x', xx, 'y', yy);
-				points.push([xx, yy])
-			}
-		}
-	}
-	console.log(ray, points);
-}
-
-
-
-*/
-/*
-function density9() {
-	
-	for (let yy = 1; yy < 100; yy++) {
-		let cnts:number[] =[];
-		for (let xx = 0; xx <= rowLen; xx++) {
-			let sing=0;
-			for (let dx = 0; dx < 3; dx++) {
-				for (let dy = 0; dy < 3; dy++) {
-					if (ballExists(xx + 1 + dx, datarows[yy + dy])) {
-						sing++;
-					}
-				}
-			}
-			cnts.push(sing);
-		}
-		cnts.sort();
-		console.log(yy, cnts);
-	}
-}
-density9();
-*/
-function test11() {
-	console.log('test11', datarows);
-	let ssstartIdx = Math.round(Math.random() * 1000);
-	//let stepSize = 1;
-	console.log('start', ssstartIdx);
-	for (let pp = 0; pp < 10; pp++) {
-		let stat: {part: string, ball: string, level: number }[] = [];
-		let startIdx = ssstartIdx + pp;
-		for (let ii = 0; ii < rowLen; ii++) {
-			let exsts = ballExists(ii + 1, datarows[startIdx]);
-			let label = '';
-			let len = 0;
-			for (let stepSize = 1; stepSize < 17; stepSize++) {
-				let count = 0;
-				for (let kk = 1; kk < 100; kk++) {
-					if (ballExists(ii + 1, datarows[startIdx + kk * stepSize])) {
-						break;
-					}
-					count++;
-				}
-				label = label + ' ' + count;
-				len = len + count;
-			}
-			label = label + ' ';
-			label = '';
-			if (exsts) {
-				//console.log('[' + (1 + ii) + ']' + label+' : '+len);
-				stat.push({part: '', ball: '[' + (1 + ii) + ']', level: len });
-			} else {
-				//console.log(' ' + (1 + ii) + ' ' + label+' : '+len);
-				stat.push({ part: '',ball: ' ' + (1 + ii) + ' ', level: len });
-			}
-
-		}
-		stat.sort((aa, bb) => aa.level - bb.level);
-		stat.map(vv => vv.part = padLen(' ', Math.round(10 * vv.level / stat[0].level)));
-		console.log(stat);
-	}
-}
-test11();
