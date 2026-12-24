@@ -276,7 +276,7 @@
 
 .octaveBottomBorder {
 	fill: var(--line-color);
-	fill-opacity: 75%;
+	fill-opacity: 25%;
 	stroke: none;
 	pointer-events: none;
 }
@@ -303,12 +303,12 @@
 
 .verLineFrom {
 	stop-color: var(--line-color);
-	stop-opacity: 50%;
+	stop-opacity: 25%;
 }
 
 .verLineMiddle {
 	stop-color: var(--line-color);
-	stop-opacity: 20%;
+	stop-opacity: 10%;
 }
 
 .verLineTo {

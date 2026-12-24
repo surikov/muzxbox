@@ -5621,10 +5621,6 @@ class MixerBar {
                 }
                 while (true) {
                     let line = zoomInfo.gridLines[lineCount];
-                    skip = skip.plus(line.duration).simplyfy();
-                    if (!skip.less(curBar.metre)) {
-                        break;
-                    }
                     let xx = barLeft + skip.duration(curBar.tempo) * globalCommandDispatcher.cfg().widthDurationRatio;
                     barOctaveAnchor.content.push({
                         x: xx,
@@ -5666,6 +5662,10 @@ class MixerBar {
                     lineCount++;
                     if (lineCount >= zoomInfo.gridLines.length) {
                         lineCount = 0;
+                    }
+                    skip = skip.plus(line.duration).simplyfy();
+                    if (!skip.less(curBar.metre)) {
+                        break;
                     }
                 }
             }
