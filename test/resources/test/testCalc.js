@@ -1243,14 +1243,14 @@ function pad0(txt, sz) {
     rez = rez + txt;
     return rez;
 }
-/*function resetNumbs() {
-    let lbl = ' ';
-    for (let ii = 0; ii < rowLen; ii++) {
+function resetNumbs() {
+    var lbl = ' ';
+    for (var ii = 0; ii < rowLen; ii++) {
         lbl = lbl + pad0('' + (1 + ii), 2);
         lbl = lbl + '  ';
     }
     dumpInfo2('statnums', padLen('', 20) + lbl);
-}*/
+}
 function addTails() {
     clearNonManual();
     var slicedrows = sliceRows(datarows, skipRowsCount, skipRowsCount + rowsSliceCount * 2);
@@ -1375,10 +1375,31 @@ function addTails() {
             return Math.abs(a.diff) - Math.abs(b.diff);
         });
     */
-    //resetNumbs();
+    resetNumbs();
     //testTest2();
     //testAbsDiff(skipRowsCount);
     //dumpDiffStat();
 }
 init();
 addTails();
+function test2211() {
+    var deep = 4;
+    var le1 = [];
+    var lefavg = [];
+    for (var ii = 1; ii < datarows.length - 100; ii++) {
+        var cntLeft = 0;
+        var cntRight = 0;
+        for (var kk = 0; kk < deep; kk++) {
+            cntLeft = cntLeft + datarows[ii + 1 + kk].balls[0];
+            cntRight = cntRight + 46 - datarows[ii + 1 + kk].balls[5];
+        }
+        if (datarows[ii].balls[0] == 1) {
+            le1[cntLeft] = le1[cntLeft] ? le1[cntLeft] : 0;
+            le1[cntLeft]++;
+        }
+        lefavg[cntLeft] = lefavg[cntLeft] ? lefavg[cntLeft] : 0;
+        lefavg[cntLeft]++;
+    }
+    console.log('le1', le1, 'lefavg', lefavg);
+}
+test2211();

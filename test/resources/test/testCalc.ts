@@ -592,7 +592,7 @@ function dumpRowWaitColor(rows: BallsRow[], color: string, shiftX: number) {
 			if (prexmid > -1) {
 				markLines.push({ fromX: xmid, fromY: yyy, toX: prexmid, toY: yyy - 0.5, color: grey1, manual: false, light: true });
 			}
-			prexmid=xmid;
+			prexmid = xmid;
 		}
 
 	}
@@ -723,7 +723,7 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 
 	let blueLeftRight: { left: number, right: number }[] = [];
 	let prexmid = -1;
-	let prered=-1;
+	let prered = -1;
 	for (let rr = 0; rr < rowsVisibleCount; rr++) {
 		if (rr > rows.length - 6) break;
 		let calcs: { ball: number, fills: { dx1: number, dx2: number }[], summ: number, logr: number }[];
@@ -872,7 +872,7 @@ function dumpTriads(svg: SVGElement, rows: BallsRow[]) {
 			if (prered > -1) {
 				markLines.push({ fromX: xmid, fromY: yyy, toX: prered, toY: yyy - 0.5, color: red1, manual: false, light: true });
 			}
-			prered=xmid;
+			prered = xmid;
 
 		}
 
@@ -1377,14 +1377,14 @@ function pad0(txt: string, sz: number) {
 	rez = rez + txt;
 	return rez;
 }
-/*function resetNumbs() {
+function resetNumbs() {
 	let lbl = ' ';
 	for (let ii = 0; ii < rowLen; ii++) {
 		lbl = lbl + pad0('' + (1 + ii), 2);
 		lbl = lbl + '  ';
 	}
 	dumpInfo2('statnums', padLen('', 20) + lbl);
-}*/
+}
 function addTails() {
 	clearNonManual();
 	let slicedrows: BallsRow[] = sliceRows(datarows, skipRowsCount, skipRowsCount + rowsSliceCount * 2);
@@ -1510,7 +1510,7 @@ function addTails() {
 			return Math.abs(a.diff) - Math.abs(b.diff);
 		});
 	*/
-	//resetNumbs();
+	resetNumbs();
 
 	//testTest2();
 	//testAbsDiff(skipRowsCount);
@@ -1521,3 +1521,24 @@ function addTails() {
 init();
 addTails();
 
+function test2211() {
+	let deep = 4;
+	let le1: number[] = [];
+	let lefavg: number[] = [];
+	for (let ii = 1; ii < datarows.length - 100; ii++) {
+		let cntLeft = 0;
+		let cntRight = 0;
+		for (let kk = 0; kk < deep; kk++) {
+			cntLeft = cntLeft + datarows[ii + 1 + kk].balls[0];
+			cntRight = cntRight + 46 - datarows[ii + 1 + kk].balls[5];
+		}
+		if (datarows[ii].balls[0] == 1) {
+			le1[cntLeft] = le1[cntLeft] ? le1[cntLeft] : 0;
+			le1[cntLeft]++;
+		}
+		lefavg[cntLeft] = lefavg[cntLeft] ? lefavg[cntLeft] : 0;
+		lefavg[cntLeft]++;
+	}
+	console.log('le1', le1, 'lefavg', lefavg);
+}
+test2211();
