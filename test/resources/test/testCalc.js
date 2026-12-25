@@ -1383,23 +1383,26 @@ function addTails() {
 init();
 addTails();
 function test2211() {
-    var deep = 4;
-    var le1 = [];
-    var lefavg = [];
+    var leftFirst = [];
     for (var ii = 1; ii < datarows.length - 100; ii++) {
-        var cntLeft = 0;
-        var cntRight = 0;
-        for (var kk = 0; kk < deep; kk++) {
-            cntLeft = cntLeft + datarows[ii + 1 + kk].balls[0];
-            cntRight = cntRight + 46 - datarows[ii + 1 + kk].balls[5];
-        }
-        if (datarows[ii].balls[0] == 1) {
-            le1[cntLeft] = le1[cntLeft] ? le1[cntLeft] : 0;
-            le1[cntLeft]++;
-        }
-        lefavg[cntLeft] = lefavg[cntLeft] ? lefavg[cntLeft] : 0;
-        lefavg[cntLeft]++;
+        var lft = datarows[ii].balls[0];
+        leftFirst[lft] = leftFirst[lft] ? leftFirst[lft] : 0;
+        leftFirst[lft]++;
     }
-    console.log('le1', le1, 'lefavg', lefavg);
+    //console.log('leftFirst', leftFirst);
+    for (var ii = 0; ii < leftFirst.length; ii++) {
+        leftFirst[ii] = leftFirst[ii] ? leftFirst[ii] : 0;
+    }
+    for (var ii = 0; ii < leftFirst.length; ii++) {
+        var lessEq = 0;
+        for (var kk = 0; kk <= ii; kk++) {
+            lessEq = lessEq + leftFirst[kk];
+        }
+        var mr = 0;
+        for (var kk = ii + 1; kk < leftFirst.length; kk++) {
+            mr = mr + leftFirst[kk];
+        }
+        console.log(ii, lessEq, mr);
+    }
 }
 test2211();
