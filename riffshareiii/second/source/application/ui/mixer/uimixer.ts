@@ -250,7 +250,7 @@ class MixerUI {
 			, h: 2222
 			, css: 'gridRollTracks'
 			, activation: (x, y) => {
-				console.log('grid click roll', x, y);
+				//console.log('grid click roll', x, y);
 				globalCommandDispatcher.rollTracksClick(x, y);
 			}
 		};

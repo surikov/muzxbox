@@ -3502,7 +3502,6 @@ class UIToolbar {
         return [this.toolBarLayer];
     }
     resizeToolbar(viewWIdth, viewHeight) {
-        console.log('resizeToolbar');
         this.toolBarAnchor.xx = 0;
         this.toolBarAnchor.yy = 0;
         this.toolBarAnchor.ww = viewWIdth;
@@ -6321,7 +6320,6 @@ class MixerUI {
             h: 2222,
             css: 'gridRollTracks',
             activation: (x, y) => {
-                console.log('grid click roll', x, y);
                 globalCommandDispatcher.rollTracksClick(x, y);
             }
         };

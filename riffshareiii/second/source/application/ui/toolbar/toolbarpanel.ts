@@ -96,7 +96,7 @@ class UIToolbar {
 		return [this.toolBarLayer];
 	}
 	resizeToolbar(viewWIdth: number, viewHeight: number) {
-		console.log('resizeToolbar');
+		//console.log('resizeToolbar');
 		this.toolBarAnchor.xx = 0;
 		this.toolBarAnchor.yy = 0;
 		this.toolBarAnchor.ww = viewWIdth;
