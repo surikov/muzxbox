@@ -236,7 +236,7 @@ class MixerBar {
 		}
 	}
 	trackCellClick(barIdx: number, barX: number, yy: number, zz: number) {
-		console.log('trackCellClick');
+		//console.log('trackCellClick');
 		let upperTrackIdx: number = globalCommandDispatcher.calculateRealTrackFarOrder()[0];
 		let trMeasure = globalCommandDispatcher.cfg().data.tracks[upperTrackIdx].measures[barIdx];
 		let pitch = Math.ceil(globalCommandDispatcher.cfg().gridHeight() - yy);
@@ -329,7 +329,7 @@ class MixerBar {
 					globalCommandDispatcher.cfg().slidemark = null;
 				}
 			} else {
-				console.log('trackCellClick set');
+				//console.log('trackCellClick set');
 				let muStart = MMUtil().set(info.start);
 				let muEnd = MMUtil().set(info.end);
 				let drop = false;
@@ -354,7 +354,7 @@ class MixerBar {
 				}
 			}
 		}
-		console.log('trackCellClick done');
+		//console.log('trackCellClick done');
 		globalCommandDispatcher.renderer.mixer.resetEditMark();
 		globalCommandDispatcher.updatePlayerSchedule();
 	}

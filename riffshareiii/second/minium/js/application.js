@@ -5672,7 +5672,6 @@ class MixerBar {
         }
     }
     trackCellClick(barIdx, barX, yy, zz) {
-        console.log('trackCellClick');
         let upperTrackIdx = globalCommandDispatcher.calculateRealTrackFarOrder()[0];
         let trMeasure = globalCommandDispatcher.cfg().data.tracks[upperTrackIdx].measures[barIdx];
         let pitch = Math.ceil(globalCommandDispatcher.cfg().gridHeight() - yy);
@@ -5766,7 +5765,6 @@ class MixerBar {
                 }
             }
             else {
-                console.log('trackCellClick set');
                 let muStart = MMUtil().set(info.start);
                 let muEnd = MMUtil().set(info.end);
                 let drop = false;
@@ -5791,7 +5789,6 @@ class MixerBar {
                 }
             }
         }
-        console.log('trackCellClick done');
         globalCommandDispatcher.renderer.mixer.resetEditMark();
         globalCommandDispatcher.updatePlayerSchedule();
     }
@@ -6324,6 +6321,7 @@ class MixerUI {
             h: 2222,
             css: 'gridRollTracks',
             activation: (x, y) => {
+                console.log('grid click roll', x, y);
                 globalCommandDispatcher.rollTracksClick(x, y);
             }
         };
@@ -6362,7 +6360,7 @@ class MixerUI {
         }
         this.gridClickAnchor = {
             minZoom: zoomPrefixLevelsCSS[3].minZoom,
-            beforeZoom: zoomPrefixLevelsCSS[6].minZoom,
+            beforeZoom: zoomPrefixLevelsCSS[8].minZoom,
             xx: 0, yy: 0, ww: 1, hh: 1, content: [this.gridClickRectangle]
         };
         this.gridLayers.anchors.push(this.gridClickAnchor);

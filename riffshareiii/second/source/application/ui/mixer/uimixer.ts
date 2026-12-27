@@ -250,7 +250,7 @@ class MixerUI {
 			, h: 2222
 			, css: 'gridRollTracks'
 			, activation: (x, y) => {
-				//console.log('grid click roll', x, y);
+				console.log('grid click roll', x, y);
 				globalCommandDispatcher.rollTracksClick(x, y);
 			}
 		};
@@ -311,7 +311,9 @@ class MixerUI {
 
 		this.gridClickAnchor = {
 			minZoom: zoomPrefixLevelsCSS[3].minZoom
-			, beforeZoom: zoomPrefixLevelsCSS[6].minZoom
+			//minZoom: zoomPrefixLevelsCSS[1].minZoom
+			//, beforeZoom: zoomPrefixLevelsCSS[6].minZoom
+			, beforeZoom: zoomPrefixLevelsCSS[8].minZoom
 			, xx: 0, yy: 0, ww: 1, hh: 1, content: [this.gridClickRectangle]
 		};
 		this.gridLayers.anchors.push(this.gridClickAnchor);
