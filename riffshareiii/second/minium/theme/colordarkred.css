@@ -4,8 +4,9 @@
 	--drag-color: #459;
 	--drag-color11: #363;
 	--line-color22: #4dcc72;
-	--line-color: #fed;
+	--line-color123: #fed;
 	--line-color11: #ccc;
+	--line-color: #fff;
 	--click-color: #aa4e4e;
 	--black-key-color: color-mix(in lab, transparent 75%, var(--click-color));
 }
