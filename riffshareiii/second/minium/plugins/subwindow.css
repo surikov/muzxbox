@@ -100,7 +100,9 @@ input[type="range"]::-webkit-slider-thumb {
 	margin-bottom: 0.2cm;
 }
 
-
+small {
+	opacity: 0.5;
+}
 ul {
 	display: inline-block;
 	text-align: left;

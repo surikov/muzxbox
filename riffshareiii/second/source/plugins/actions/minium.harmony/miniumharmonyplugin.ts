@@ -11,9 +11,9 @@ class MiniumHarmonyPlugin extends MZXBX_Plugin_UI {
 		this.currentProject = message.hostData;
 		if (this.currentProject) {
 			this.refreshInfo();
-			let preview=this.setupProjectChordHints(this.currentProject);
+			let preview = this.setupProjectChordHints(this.currentProject);
 			this.setText('preview', '' + preview);
-			
+
 		}
 	}
 	refreshInfo() {
@@ -24,7 +24,7 @@ class MiniumHarmonyPlugin extends MZXBX_Plugin_UI {
 			this.endMeasure = this.currentProject.timeline.length - 1;
 		}
 
-		
+
 	}
 	setText(id: string, txt: string) {
 		let oo = document.getElementById(id);
@@ -63,41 +63,51 @@ class MiniumHarmonyPlugin extends MZXBX_Plugin_UI {
 			for (let hh = 0; hh < 12; hh++) {
 				triadPrefs[hh] = 0;
 			}
-			for (let ii = this.startMeasure; ii <= this.endMeasure; ii++) {
+			/*for (let ii = this.startMeasure; ii <= this.endMeasure; ii++) {
 				for (let nn = 0; nn < project.comments[ii].points.length; nn++) {
 					if (project.comments[ii].points[nn].row == 0) {
 						project.comments[ii].points.splice(nn, 1);
 						nn--;
 					}
 				}
+			}*/
+			for (let ii = this.startMeasure; ii <= this.endMeasure; ii++) {
+				/*for(let pp=0;pp<project.comments[ii].points.length;pp++){
+					console.log(ii,pp,project.comments[ii].points[pp]);
+				}*/
+				project.comments[ii].points.map((cmnt) => {
+					cmnt.row = cmnt.row + 1;
+					//console.log(cmnt);
+				});
 			}
-			for (let ii = this.startMeasure; ii <=this.endMeasure; ii++) {
+			for (let ii = this.startMeasure; ii <= this.endMeasure; ii++) {
 				let measure = project.timeline[ii];
 				let point = MMUtil().set({ count: 0, part: 1 });
-				let barLabel = ', ' + (1 + ii) + ':';
-				if(ii == this.startMeasure){
-					barLabel = '' + (1 + ii) + ':';
+				let barLabel = ', <small>' + (1 + ii) + '</small>:';
+				if (ii == this.startMeasure) {
+					barLabel = '<small>' + (1 + ii) + '</small>:';
 				}
 				while (point.less(measure.metre)) {
 					let chord = new ChordFinder(lastTonic, triadPrefs, last7, ii, point, point.plus(step), project);
 					lastTonic = chord.tonic;
 					last7 = chord.seventh;
-					let label = chord.chordLabel();
-					if (label != lastLabel) {
-						preview = preview + barLabel + ' ' + label;
+					let chordlabel = chord.chordLabel();
+					if (chordlabel != lastLabel) {
+						preview = preview + barLabel + ' ' + chordlabel;
 						barLabel = '';
 
 						project.comments[ii].points.push({
 							skip: point.metre()
-							, text: label
+							, text: chordlabel
 							, row: 0
 						});
-						lastLabel = label;
+						lastLabel = chordlabel;
 					}
 					point = point.plus(step);
 				}
 			}
 		}
+		//console.log(preview);
 		return preview;
 	}
 }

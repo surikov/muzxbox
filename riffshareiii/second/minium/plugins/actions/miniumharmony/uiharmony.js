@@ -44,6 +44,73 @@ class MZXBX_Plugin_UI {
         }
     }
 }
+class HormonyChordUtil {
+    constructor() {
+        this.halfStepNames = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    }
+    countPitches(barNo, from, to, project) {
+        let halfs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        for (let tt = 0; tt < project.tracks.length; tt++) {
+            let trackMeasure = project.tracks[tt].measures[barNo];
+            for (let cc = 0; cc < trackMeasure.chords.length; cc++) {
+                let trackMeasureChord = trackMeasure.chords[cc];
+                let mm = MMUtil().set(trackMeasureChord.skip);
+                if ((!mm.less(from)) && mm.less(to)) {
+                    for (let pp = 0; pp < trackMeasureChord.pitches.length; pp++) {
+                        let pitch = trackMeasureChord.pitches[pp];
+                        let pitch12 = Math.round(pitch % 12);
+                        let octave = Math.round(pitch / 12);
+                        let ratio = 0.1;
+                        let weight = (10 - octave) * ratio;
+                        halfs[pitch12] = halfs[pitch12] + 1 + weight;
+                    }
+                }
+            }
+        }
+        return halfs;
+    }
+    findTonicStep(pitches12) {
+        let idx = -1;
+        let maxCount = 0;
+        for (let ii = 0; ii < 12; ii++) {
+            let curValue = this.halfToneCount(pitches12, ii, 0) + this.halfToneCount(pitches12, ii, 7);
+            if (maxCount < curValue) {
+                maxCount = curValue;
+                idx = ii;
+            }
+        }
+        return idx;
+    }
+    halfToneCount(pitches12, tonicIdx, halfshift) {
+        return pitches12[(tonicIdx + halfshift) % 12];
+    }
+    findChordLabel(pitches12, triadCache) {
+        let label = '?';
+        let tonicIdx = this.findTonicStep(pitches12);
+        if (tonicIdx > -1) {
+            label = this.halfStepNames[tonicIdx];
+            let count3 = this.halfToneCount(pitches12, tonicIdx, 3);
+            let count4 = this.halfToneCount(pitches12, tonicIdx, 4);
+            if (count3 < count4) {
+                triadCache[tonicIdx] = 1;
+            }
+            else {
+                if (count3 > count4) {
+                    triadCache[tonicIdx] = -1;
+                    label = label + 'm';
+                }
+                else {
+                    if (triadCache[tonicIdx] < 0) {
+                        label = label + 'm';
+                    }
+                    else {
+                    }
+                }
+            }
+        }
+        return label;
+    }
+}
 class ChordFinder {
     constructor(pretonic, triadPrefs, pre7, barNo, from, to, project) {
         this.halfStepNames = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -208,34 +275,31 @@ class MiniumHarmonyPlugin extends MZXBX_Plugin_UI {
                 triadPrefs[hh] = 0;
             }
             for (let ii = this.startMeasure; ii <= this.endMeasure; ii++) {
-                for (let nn = 0; nn < project.comments[ii].points.length; nn++) {
-                    if (project.comments[ii].points[nn].row == 0) {
-                        project.comments[ii].points.splice(nn, 1);
-                        nn--;
-                    }
-                }
+                project.comments[ii].points.map((cmnt) => {
+                    cmnt.row = cmnt.row + 1;
+                });
             }
             for (let ii = this.startMeasure; ii <= this.endMeasure; ii++) {
                 let measure = project.timeline[ii];
                 let point = MMUtil().set({ count: 0, part: 1 });
-                let barLabel = ', ' + (1 + ii) + ':';
+                let barLabel = ', <small>' + (1 + ii) + '</small>:';
                 if (ii == this.startMeasure) {
-                    barLabel = '' + (1 + ii) + ':';
+                    barLabel = '<small>' + (1 + ii) + '</small>:';
                 }
                 while (point.less(measure.metre)) {
                     let chord = new ChordFinder(lastTonic, triadPrefs, last7, ii, point, point.plus(step), project);
                     lastTonic = chord.tonic;
                     last7 = chord.seventh;
-                    let label = chord.chordLabel();
-                    if (label != lastLabel) {
-                        preview = preview + barLabel + ' ' + label;
+                    let chordlabel = chord.chordLabel();
+                    if (chordlabel != lastLabel) {
+                        preview = preview + barLabel + ' ' + chordlabel;
                         barLabel = '';
                         project.comments[ii].points.push({
                             skip: point.metre(),
-                            text: label,
+                            text: chordlabel,
                             row: 0
                         });
-                        lastLabel = label;
+                        lastLabel = chordlabel;
                     }
                     point = point.plus(step);
                 }
